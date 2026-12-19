@@ -52,7 +52,7 @@ of the whole Kaggle environment. Missing measurements remain unavailable; zero r
 a real value. Tiny sample sets do not imply reliable tail percentiles. Quality gates
 with no thresholds display that no policy was configured.
 
-Unsupported coding/agentic/vision modes and unimplemented native benchmarks are
+Unimplemented coding/agentic/vision modes and native benchmarks are
 labeled from backend status. No application fixtures, invented scores or synthetic
 hardware traces are used. Empty/error/loading states are explicit.
 
@@ -90,6 +90,9 @@ It reads local initial-admin credentials from the sibling backend .env without l
 them, opens all 14 routes against the real backend and saves ignored screenshots under
 test-results/live. It performs only auth login/logout writes and never starts evaluations.
 Set UI_URL to use a deployed frontend instead of localhost:5173.
+Set UI_THEME to light, dark or system to check an explicit appearance and save its
+screenshots under test-results/live/<mode>. The deployed application passed all 14
+real routes in both light and dark modes with zero JavaScript runtime errors.
 
 ## Current limitations
 
