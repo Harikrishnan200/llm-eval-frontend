@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.env*
+prompt.md
+test-results
+playwright-report

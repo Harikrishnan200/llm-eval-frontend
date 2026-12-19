@@ -1,0 +1,167 @@
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { Upload } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api, post } from "../services/api";
+import {
+  Panel,
+  Remote,
+  Table,
+  Json,
+  Action,
+  Modal,
+  text,
+} from "../components/shared";
+import { Button } from "../components/ui/button";
+import { Form } from "../components/form";
+import { Heading, created, useCanWrite } from "../components/sections";
+export function DatasetDetail() {
+  const { id } = useParams();
+  const write = useCanWrite();
+  const cache = useQueryClient();
+  const [version, setVersion] = useState("");
+  const [uploading, setUploading] = useState(false);
+  async function upload(file: File) {
+    setUploading(true);
+    try {
+      const data = new FormData();
+      data.append("file", file);
+      await api(`/datasets/${id}/upload`, { method: "POST", body: data });
+      toast.success("Dataset version uploaded");
+      cache.invalidateQueries();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  }
+  return (
+    <Remote path={`/datasets/${id}`}>
+      {(d) => (
+        <>
+          <Heading
+            title={d.name || d.id}
+            description={`${d.category} | ${d.source}`}
+            action={
+              write && (
+                <div className="actions">
+                  <label className="button btn-outline">
+                    <Upload size={16} />
+                    {uploading ? "Uploading..." : "Upload dataset"}
+                    <input
+                      disabled={uploading}
+                      type="file"
+                      accept=".json,.jsonl,.csv,.zip"
+                      hidden
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) upload(e.target.files[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <Action
+                    label="Validate"
+                    run={() => post(`/datasets/${id}/validate`)}
+                  />
+                  <Action
+                    label="Archive"
+                    confirm
+                    run={() => api(`/datasets/${id}`, { method: "DELETE" })}
+                  />
+                </div>
+              )
+            }
+          />
+          <div className="notice">
+            Uploads support normalized JSON, JSONL, CSV and ZIP. Image/PDF
+            attachments and coding repositories are not yet supported.
+          </div>
+          <div className="two-col">
+            <Panel title="Dataset metadata">
+              <Json value={d.details} />
+              {write && (
+                <Modal
+                  title="Add immutable sample version"
+                  trigger={
+                    <Button variant="outline">Add samples as JSON</Button>
+                  }
+                >
+                  <Form
+                    path={`/datasets/${id}/samples`}
+                    fields={[
+                      {
+                        name: "samples",
+                        label: "Normalized samples JSON array",
+                        type: "textarea",
+                        required: true,
+                      },
+                    ]}
+                    transform={(v) => ({
+                      samples: JSON.parse(String(v.samples)),
+                    })}
+                  />
+                </Modal>
+              )}
+            </Panel>
+            <Panel title="Version history">
+              <Remote path={`/datasets/${id}/versions`}>
+                {(v) => (
+                  <Table
+                    rows={v.items}
+                    columns={[
+                      {
+                        label: "Version",
+                        render: (r) => (
+                          <button
+                            className="text-button"
+                            onClick={() => setVersion(r.id)}
+                          >
+                            {r.id.slice(0, 8)}
+                          </button>
+                        ),
+                      },
+                      { label: "Samples", render: (r) => r.sample_count },
+                      created,
+                    ]}
+                  />
+                )}
+              </Remote>
+            </Panel>
+          </div>
+          <Panel
+            title="Sample preview"
+            description="Select a version above, or inspect the latest version."
+          >
+            <Remote
+              path={`/datasets/${id}/samples${version ? "?version_id=" + version : ""}`}
+            >
+              {(s) => (
+                <Table
+                  rows={s.items}
+                  columns={[
+                    { label: "Sample", render: (r) => r.sample_id },
+                    {
+                      label: "Input",
+                      render: (r) => (
+                        <div className="sample-text">{r.content.input}</div>
+                      ),
+                    },
+                    {
+                      label: "Expected answer",
+                      render: (r) => text(r.content.expected_output),
+                    },
+                    {
+                      label: "Context",
+                      render: (r) => text(r.content.context),
+                    },
+                  ]}
+                />
+              )}
+            </Remote>
+          </Panel>
+        </>
+      )}
+    </Remote>
+  );
+}

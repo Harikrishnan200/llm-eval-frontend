@@ -1,10 +1,102 @@
 # llm-eval frontend
 
-Independent frontend repository. Implementation starts after backend validation,
-as required by the project specification. The design references are in the sibling
-`design-references/evalforge-all-screens` directory. Branding will be llm-eval.
+React/TypeScript evaluation workspace using the supplied dark-sidebar/light-workspace
+reference designs, with llm-eval branding. This is an independent repository on main.
+The user authorized frontend work in parallel with backend development on 2026-12-19.
 
-Planned stack: React, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query,
-React Router, React Hook Form, Zod, ECharts, Vitest and Playwright.
+## Run locally
 
-Track progress in `../llm-eval-backend/DEVELOPMENT_STATUS.md`.
+Use Node 24 and the sibling backend running on localhost:8000:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Sign in with your backend-provisioned account. Tokens are
+kept in memory, refresh calls are serialized, and reloading requires signing in again.
+No credentials are bundled, stored in browser localStorage, or placed in URLs.
+
+The development server binds to loopback and proxies /api to localhost:8000.
+API_PROXY_TARGET can override the server-side proxy. VITE_API_BASE defaults to
+/api/v1 and must never contain secrets. No frontend .env values are required for
+normal development. The existing user .env and prompt.md remain ignored.
+
+## Deployment
+
+```sh
+docker build -t llm-eval-frontend .
+```
+
+The non-root nginx container listens on 8080 and expects the backend hostname
+backend:8000 on its Docker network. The parent agent maintains sibling Compose
+integration in llm-eval-backend. Bind the published frontend port to loopback.
+Nginx provides SPA fallback, authenticated API proxying, security headers and /healthz.
+
+## Implemented workflows
+
+All 14 application pages plus login use real backend APIs: overview, model registry,
+model details/versions, dataset registry/import/upload, dataset details/version preview,
+suite/benchmark status, four-step evaluation wizard, runs, run detail tabs, compatible
+leaderboard, result explorer, batch playground, infrastructure and settings.
+
+Registry metadata forms, immutable model versions, normalized sample JSON/upload,
+licensed Hub file import, run creation/cancellation/retry, report/artifact downloads,
+provider checks/quota refresh, application preferences, user creation and quality policy
+creation invoke the actual APIs. Mutations respect user roles. A stable idempotency
+key is reused if a reviewed run submission loses its acknowledgement. Dataset uploads
+and evaluation submission retain explicit sensitivity/data-policy controls.
+
+Remote statuses poll periodically. Hardware summaries are historical measurements
+of the whole Kaggle environment. Missing measurements remain unavailable; zero remains
+a real value. Tiny sample sets do not imply reliable tail percentiles. Quality gates
+with no thresholds display that no policy was configured.
+
+Unsupported coding/agentic/vision modes and unimplemented native benchmarks are
+labeled from backend status. No application fixtures, invented scores or synthetic
+hardware traces are used. Empty/error/loading states are explicit.
+
+## Structure and contracts
+
+src/pages holds route modules; src/components contains reusable UI/forms/tables and
+charts; src/services contains authenticated transport, session state, explicit response
+DTOs and request schema types generated from the saved backend OpenAPI snapshot. Regenerate request schemas against the running backend with
+`npm run contracts`. Flexible JSON uses unknown and narrows at the UI boundary.
+The local Button follows shadcn's Radix Slot/CVA composition. Radix Dialog handles
+modal accessibility; React Hook Form/Zod validate forms; TanStack Query manages data;
+ECharts renders measured comparisons. Backend validation remains authoritative.
+
+## Verification
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Nine unit/integration tests cover authentication, serialized refresh, expired-token
+downloads, error states, form validation/submission and run-key reuse after ambiguous
+failure. The browser test uses explicitly mocked test-only responses to verify desktop
+login/navigation and mobile navigation without launching jobs. Independent CI runs
+these checks and builds Docker. CI itself has not run on a remote repository.
+
+An explicit read-only live UI smoke is available with `node scripts/live-smoke.mjs`.
+It reads local initial-admin credentials from the sibling backend .env without logging
+them, opens all 14 routes against the real backend and saves ignored screenshots under
+test-results/live. It performs only auth login/logout writes and never starts evaluations.
+Set UI_URL to use a deployed frontend instead of localhost:5173.
+
+## Current limitations
+
+The backend remains in development. Safe sandboxed coding, vision attachments, judge
+models, native benchmark adapters, weighted overall ranking and full regression UX
+are not yet available. Raw artifact/configuration inspectors are intentionally retained
+for reproducibility. Some advanced dataset mappings and baseline selection still use
+the backend API. This UI is a working control-plane client, not a claim that every
+requested evaluation mode or integration is complete. No GPU evaluation is run by CI.
+
+The production build currently warns about chart bundle size. Further route/chart
+code splitting and broader accessibility/browser coverage remain improvements.
