@@ -28,41 +28,70 @@ export function Leaderboard() {
         <Remote<LeaderboardResponse>
           path={`/leaderboard${suite ? "?suite=" + encodeURIComponent(suite) : ""}`}
         >
-          {(d) =>
-            d.groups.length ? (
-              d.groups.map((g: import("../services/types").ComparisonGroup) => (
-                <section
-                  key={`${g.compatibility_key}-${g.metric}-${g.dataset_version}`}
-                >
-                  <h3>
-                    {g.suite} | {g.metric}
-                  </h3>
-                  <p className="muted">
-                    Dataset {g.dataset_version} |{" "}
-                    {g.higher_is_better ? "Higher" : "Lower"} is better
-                  </p>
-                  <Chart
-                    title={g.metric}
-                    labels={g.items.map((x) => x.model_version_id.slice(0, 8))}
-                    values={g.items.map((x) => x.value)}
-                  />
-                  <Table
-                    rows={g.items}
-                    columns={[
-                      {
-                        label: "Model version",
-                        render: (r) => r.model_version_id,
-                      },
-                      { label: "Value", render: (r) => r.value },
-                      { label: "Samples", render: (r) => r.sample_count },
-                    ]}
-                  />
-                </section>
-              ))
-            ) : (
-              <Empty message="No compatible measured scores yet." />
-            )
-          }
+          {(d) => (
+            <>
+              {d.comparison_policy && (
+                <p className="muted">
+                  Comparison policy {d.comparison_policy.version}: system RAM
+                  compared at{" "}
+                  {d.comparison_policy.system_ram_resolution_bytes / 1048576}{" "}
+                  MiB precision (
+                  {d.comparison_policy.system_ram_rounding.replaceAll("_", " ")}
+                  ).
+                  {d.comparison_policy.raw_environment_preserved &&
+                    " Original environment measurements are preserved."}
+                </p>
+              )}
+              {d.groups.length ? (
+                d.groups.map(
+                  (g: import("../services/types").ComparisonGroup) => (
+                    <section
+                      key={`${g.compatibility_key}-${g.metric}-${g.dataset_version}`}
+                    >
+                      <h3>
+                        {g.suite} | {g.metric}
+                      </h3>
+                      <p className="muted">
+                        Dataset {g.dataset_version} |{" "}
+                        {g.higher_is_better ? "Higher" : "Lower"} is better
+                      </p>
+                      <Chart
+                        title={g.metric}
+                        labels={g.items.map(
+                          (x) => x.model_name || x.model_version_id.slice(0, 8),
+                        )}
+                        values={g.items.map((x) => x.value)}
+                      />
+                      <Table
+                        rows={g.items}
+                        columns={[
+                          {
+                            label: "Model",
+                            render: (r) => (
+                              <div>
+                                <strong>
+                                  {r.model_name ||
+                                    r.model_version_id.slice(0, 8)}
+                                </strong>
+                                <br />
+                                <small title={r.model_version_id}>
+                                  Version {r.model_version_id.slice(0, 12)}
+                                </small>
+                              </div>
+                            ),
+                          },
+                          { label: "Value", render: (r) => r.value },
+                          { label: "Samples", render: (r) => r.sample_count },
+                        ]}
+                      />
+                    </section>
+                  ),
+                )
+              ) : (
+                <Empty message="No compatible measured scores yet." />
+              )}
+            </>
+          )}
         </Remote>
       </Panel>
       <Panel title="Compare completed runs">

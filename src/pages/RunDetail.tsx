@@ -1,6 +1,5 @@
 import type {
   EvaluationRun,
-  ModelMetadata,
   Artifact,
   RunJob,
   SampleResult,
@@ -19,6 +18,7 @@ import {
   Empty,
   Json,
   Action,
+  text,
 } from "../components/shared";
 import {
   Heading,
@@ -93,14 +93,39 @@ export function RunDetail() {
                 )}
               </Panel>
               <Panel title="Frozen execution">
-                <Json
-                  value={{
-                    models: r.config.models.map((m: ModelMetadata) => m.name),
-                    generation: r.config.generation,
-                    execution: r.config.execution,
-                    runner_version: r.config.runner_version,
-                  }}
-                />
+                <h3>Models</h3>
+                <ul>
+                  {r.config.models.map((model, index) => (
+                    <li key={index}>{model.name}</li>
+                  ))}
+                </ul>
+                {(
+                  [
+                    ["Generation", r.config.generation],
+                    ["Execution", r.config.execution],
+                  ] as const
+                ).map(([title, values]) => (
+                  <section key={title}>
+                    <h3>{title}</h3>
+                    <dl>
+                      {Object.entries(values).map(([key, value]) => (
+                        <div key={key}>
+                          <dt>
+                            {(key[0].toUpperCase() + key.slice(1)).replaceAll(
+                              "_",
+                              " ",
+                            )}
+                          </dt>
+                          <dd>{text(value)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ))}
+                <p className="muted">
+                  Runner {r.config.runner_version}. Full frozen configuration is
+                  available in the Configuration tab.
+                </p>
               </Panel>
             </div>
           ) : tab === "Hardware performance" ? (

@@ -47,8 +47,8 @@ export function Overview() {
                     board.groups?.length ? (
                       <Chart
                         title="Measured comparison scores"
-                        labels={board.groups[0].items.map((r) =>
-                          r.model_version_id.slice(0, 8),
+                        labels={board.groups[0].items.map(
+                          (r) => r.model_name || r.model_version_id.slice(0, 8),
                         )}
                         values={board.groups[0].items.map((r) => r.value)}
                       />

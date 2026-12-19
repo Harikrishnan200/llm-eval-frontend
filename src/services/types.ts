@@ -106,6 +106,7 @@ export interface Artifact extends Entity {
   size_bytes: number;
 }
 export interface Metric extends Entity {
+  model_name?: string;
   model_version_id: string;
   metric: string;
   value: number;
@@ -133,8 +134,15 @@ export interface ComparisonGroup {
   higher_is_better: boolean;
   items: Metric[];
 }
+export interface ComparisonPolicy {
+  version: string;
+  system_ram_resolution_bytes: number;
+  system_ram_rounding: string;
+  raw_environment_preserved: boolean;
+}
 export interface LeaderboardResponse {
   groups: ComparisonGroup[];
+  comparison_policy?: ComparisonPolicy;
 }
 export interface OverviewResponse {
   models: number;
