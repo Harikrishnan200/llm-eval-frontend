@@ -4,6 +4,7 @@ import { BarChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
+import { useTheme } from "../services/theme";
 import { Empty } from "./shared";
 export function Chart({
   labels,
@@ -14,21 +15,33 @@ export function Chart({
   values: number[];
   title: string;
 }) {
+  const { theme } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!ref.current || !values.length) return;
     const chart = echarts.init(ref.current);
+    const styles = getComputedStyle(document.documentElement);
+    const color = (name: string) => styles.getPropertyValue(name).trim();
     chart.setOption({
-      color: ["#6554e8"],
-      tooltip: { trigger: "axis" },
+      color: [color("--chart")],
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: color("--surface"),
+        borderColor: color("--border"),
+        textStyle: { color: color("--text") },
+      },
       grid: { left: 55, right: 25, bottom: 45, top: 20 },
       xAxis: {
         type: "category",
         data: labels,
-        axisLine: { lineStyle: { color: "#dfe5f0" } },
-        axisLabel: { color: "#72809a" },
+        axisLine: { lineStyle: { color: color("--border") } },
+        axisLabel: { color: color("--muted") },
       },
-      yAxis: { type: "value", splitLine: { lineStyle: { color: "#edf0f7" } } },
+      yAxis: {
+        type: "value",
+        axisLabel: { color: color("--muted") },
+        splitLine: { lineStyle: { color: color("--border") } },
+      },
       series: [
         {
           type: "bar",
@@ -44,7 +57,7 @@ export function Chart({
       resize.disconnect();
       chart.dispose();
     };
-  }, [labels, values]);
+  }, [labels, values, theme]);
   return values.length ? (
     <div
       ref={ref}

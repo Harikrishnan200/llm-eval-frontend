@@ -38,6 +38,7 @@ import {
   titles,
 } from "./pages";
 import Wizard from "./wizard";
+import { ThemeControl } from "./components/appearance";
 type NavItem = [string, string, import("lucide-react").LucideIcon];
 const groups: { label: string; items: NavItem[] }[] = [
   {
@@ -89,6 +90,7 @@ export default function App() {
     return (
       <main className="login">
         <section>
+          <ThemeControl />
           <div className="brand">
             <BrainCircuit />
             <strong>llm-eval</strong>
@@ -183,6 +185,7 @@ export default function App() {
               <strong>{titles[location.pathname] || "Details"}</strong>
             </div>
             <div className="top-actions">
+              <ThemeControl />
               <Button variant="outline" asChild>
                 <Link to="/new">+ New run</Link>
               </Button>

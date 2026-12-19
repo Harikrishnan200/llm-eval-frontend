@@ -79,8 +79,10 @@ npm run test:e2e
 
 Eleven unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. The browser test uses explicitly mocked test-only responses to verify desktop
-login/navigation and mobile navigation without launching jobs. Independent CI runs
+failure, plus query-safe resource pagination. Five browser tests use explicitly mocked test-only responses to verify desktop
+login/navigation, viewer appearance settings, saved and unavailable browser storage,
+invalid preferences, live system changes, cross-tab synchronization, chart redraws,
+forms and mobile navigation without launching jobs. Independent CI runs
 these checks and builds Docker. CI itself has not run on a remote repository.
 
 An explicit read-only live UI smoke is available with `node scripts/live-smoke.mjs`.
@@ -116,3 +118,20 @@ To test an existing frontend instead, set `PLAYWRIGHT_BASE_URL=http://localhost:
 and run the same command. No server is started or stopped in external mode. Browser
 API interception remains enabled, so these tests do not submit real GPU jobs.
 Direct `npx playwright test` expects an already-running server at the configured URL.
+
+
+## Appearance
+
+Choose Light, Dark or System from the sign-in page, workspace header or Settings.
+Every role can change appearance. The choice applies to this browser and is saved
+under `llm-eval.theme`; it never changes workspace evaluation defaults or stores
+credentials. System follows the device theme, including changes while the app is
+open. Choices synchronize between tabs, and blocked storage falls back to an
+in-memory choice. Invalid saved values use System.
+
+Semantic color tokens cover the full workspace, forms, tables, dialogs, status
+badges, JSON inspectors and empty/error states. Charts and notifications follow
+the resolved theme. An external `theme-init.js` applies the saved preference before
+rendering under the production self-script Content Security Policy. Browser tests
+save ignored desktop, sign-in, dialog and mobile screenshots to
+`test-results/appearance/` for visual review.

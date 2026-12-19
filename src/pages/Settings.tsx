@@ -6,6 +6,7 @@ import { Panel, Remote, Table, Badge, Json, Modal } from "../components/shared";
 import { Button } from "../components/ui/button";
 import { Form } from "../components/form";
 import { Heading } from "../components/sections";
+import { AppearancePanel } from "../components/appearance";
 export function Settings() {
   const admin = useAuth().user?.role === "admin";
   const account = useAuth().user;
@@ -16,6 +17,7 @@ export function Settings() {
           title="Settings"
           description="Administrator access is required to manage application settings."
         />
+        <AppearancePanel />
         <Panel title="Account">
           <p>Signed-in role: {account?.role}</p>
         </Panel>
@@ -27,6 +29,7 @@ export function Settings() {
         title="Settings"
         description="Manage preferences, credential status, users and quality policies."
       />
+      <AppearancePanel />
       <div className="notice">
         Secrets and infrastructure budgets are configured through the backend
         environment. Stored secrets are never displayed.

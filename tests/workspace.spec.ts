@@ -66,4 +66,11 @@ test("login and navigate empty workspace without starting jobs", async ({
   await page.getByRole("button", { name: "Toggle navigation" }).click();
   await page.getByRole("button", { name: "Close navigation" }).click();
   await expect(page.getByRole("navigation")).not.toBeVisible();
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Settings", exact: true })
+    .click();
+  await page.getByRole("button", { name: /Dark.*softer/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
