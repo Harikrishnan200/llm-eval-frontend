@@ -1,5 +1,12 @@
+import type {
+  NamedEntity,
+  Entity,
+  EvaluationRun,
+  SampleResult,
+  QuotaResponse,
+} from "../services/types";
 import { Link, useNavigate } from "react-router-dom";
-import { post, type Entity } from "../services/api";
+import { post } from "../services/api";
 import { useAuth } from "../services/auth";
 import {
   Remote,
@@ -29,7 +36,7 @@ export const titles: Record<string, string> = {
 export const useCanWrite = () => useAuth().user?.role !== "viewer";
 export const nameColumn = (resource: string) => ({
   label: "Name",
-  render: (r: Entity) => (
+  render: (r: NamedEntity) => (
     <Link className="name-link" to={`/${resource}/${r.id}`}>
       {r.name || r.id.slice(0, 8)}
     </Link>
@@ -41,7 +48,9 @@ export const created = {
 };
 export const status = {
   label: "Status",
-  render: (r: Entity) => <Badge value={r.status || r.validation_status} />,
+  render: (r: { status?: string; validation_status?: string }) => (
+    <Badge value={r.status || r.validation_status} />
+  ),
 };
 export const modelFields: Field[] = [
   { name: "name", label: "Display name", required: true },
@@ -102,7 +111,7 @@ export function Heading({
 }
 export function Quota() {
   return (
-    <Remote path="/infrastructure/quota">
+    <Remote<QuotaResponse> path="/infrastructure/quota">
       {(q) => (
         <div className="quota">
           <div className="row">
@@ -116,7 +125,7 @@ export function Quota() {
             value={Math.min(q.reserved_upper_bound_hours, q.budget_hours)}
           />
           <p>
-            {q.estimated_remaining_hours.toFixed(2)}h estimated remaining ?
+            {q.estimated_remaining_hours.toFixed(2)}h estimated remaining |
             rolling {q.window_days} days
           </p>
           <div className="notice">
@@ -137,7 +146,7 @@ export function Quota() {
     </Remote>
   );
 }
-export function RunTable({ rows }: { rows: Entity[] }) {
+export function RunTable({ rows }: { rows: EvaluationRun[] }) {
   return (
     <Table
       rows={rows}
@@ -146,10 +155,7 @@ export function RunTable({ rows }: { rows: Entity[] }) {
         status,
         {
           label: "Models",
-          render: (r) =>
-            r.config?.models
-              ?.map((m: Entity["config"]["model"]) => m.name)
-              .join(", "),
+          render: (r) => r.config?.models?.map((m) => m.name).join(", "),
         },
         created,
       ]}
@@ -163,13 +169,13 @@ export function RetryRun({ id }: { id: string }) {
       label="Retry as new run"
       confirm
       run={async () => {
-        const r = await post("/runs/" + id + "/retry");
+        const r = await post<EvaluationRun>("/runs/" + id + "/retry");
         nav("/runs/" + r.id);
       }}
     />
   );
 }
-export function SampleTable({ rows }: { rows: Entity[] }) {
+export function SampleTable({ rows }: { rows: SampleResult[] }) {
   return (
     <Table
       rows={rows}

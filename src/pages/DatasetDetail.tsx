@@ -1,3 +1,9 @@
+import type {
+  Dataset,
+  DatasetVersion,
+  DatasetSample,
+  Page,
+} from "../services/types";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Upload } from "lucide-react";
@@ -37,7 +43,7 @@ export function DatasetDetail() {
     }
   }
   return (
-    <Remote path={`/datasets/${id}`}>
+    <Remote<Dataset> path={`/datasets/${id}`}>
       {(d) => (
         <>
           <Heading
@@ -105,7 +111,7 @@ export function DatasetDetail() {
               )}
             </Panel>
             <Panel title="Version history">
-              <Remote path={`/datasets/${id}/versions`}>
+              <Remote<Page<DatasetVersion>> path={`/datasets/${id}/versions`}>
                 {(v) => (
                   <Table
                     rows={v.items}
@@ -133,7 +139,7 @@ export function DatasetDetail() {
             title="Sample preview"
             description="Select a version above, or inspect the latest version."
           >
-            <Remote
+            <Remote<Page<DatasetSample>>
               path={`/datasets/${id}/samples${version ? "?version_id=" + version : ""}`}
             >
               {(s) => (

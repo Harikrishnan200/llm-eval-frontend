@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import App from "../app";
-import { Remote } from "../components/shared";
+import { Remote, Paged } from "../components/shared";
 import { Form } from "../components/form";
 import { setTokens } from "../services/api";
 import { AuthProvider } from "../services/auth";
@@ -90,4 +90,47 @@ describe("Workspace UI", () => {
     vi.unstubAllGlobals();
     setTokens(null);
   });
+});
+
+describe("Resource pagination", () => {
+  it.each(["/models", "/models?q=fixture"])(
+    "builds valid pagination URLs for %s",
+    async (path) => {
+      const fetch = vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              items: [{ id: "test-only-model", name: "Fixture" }],
+              limit: 50,
+              offset: 0,
+              has_more: true,
+            }),
+          ),
+        ),
+      );
+      vi.stubGlobal("fetch", fetch);
+      try {
+        wrapper(
+          <Paged<{ id: string; name: string }>
+            path={path}
+            columns={[{ label: "Name", render: (r) => r.name }]}
+          />,
+        );
+        await screen.findByText("Fixture");
+        const prefix = path + (path.includes("?") ? "&" : "?");
+        expect(fetch.mock.calls[0][0]).toBe(
+          "/api/v1" + prefix + "limit=50&offset=0",
+        );
+        await userEvent.click(screen.getByRole("button", { name: "Next" }));
+        await waitFor(() =>
+          expect(fetch.mock.calls.at(-1)?.[0]).toBe(
+            "/api/v1" + prefix + "limit=50&offset=50",
+          ),
+        );
+      } finally {
+        vi.unstubAllGlobals();
+        setTokens(null);
+      }
+    },
+  );
 });

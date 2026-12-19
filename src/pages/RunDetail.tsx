@@ -1,7 +1,16 @@
+import type {
+  EvaluationRun,
+  ModelMetadata,
+  Artifact,
+  RunJob,
+  SampleResult,
+  Items,
+  Json as JsonValue,
+} from "../services/types";
 import { PerformancePanel } from "../components/performance";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { post, download, type Entity } from "../services/api";
+import { post, download } from "../services/api";
 import {
   Panel,
   Remote,
@@ -32,7 +41,7 @@ export function RunDetail() {
     Artifacts: "artifacts",
   };
   return (
-    <Remote path={`/runs/${id}`} refresh>
+    <Remote<EvaluationRun> path={`/runs/${id}`} refresh>
       {(r) => (
         <>
           <Heading
@@ -86,9 +95,7 @@ export function RunDetail() {
               <Panel title="Frozen execution">
                 <Json
                   value={{
-                    models: r.config.models.map(
-                      (m: Entity["config"]["model"]) => m.name,
-                    ),
+                    models: r.config.models.map((m: ModelMetadata) => m.name),
                     generation: r.config.generation,
                     execution: r.config.execution,
                     runner_version: r.config.runner_version,
@@ -104,70 +111,73 @@ export function RunDetail() {
             </Panel>
           ) : (
             <Panel title={tab}>
-              <Remote
-                path={`/runs/${id}/${paths[tab]}`}
-                refresh={tab === "Execution jobs"}
-              >
-                {(data) =>
-                  tab === "Artifacts" ? (
-                    <Table
-                      rows={data.items}
-                      columns={[
-                        { label: "File", render: (a) => a.name },
-                        {
-                          label: "Size",
-                          render: (a) => `${a.size_bytes} bytes`,
-                        },
-                        {
-                          label: "Download",
-                          render: (a) => (
-                            <Action
-                              label="Download"
-                              run={() =>
-                                download(
-                                  `/artifacts/${a.id}/download`,
-                                  a.name || a.id,
-                                )
-                              }
-                            />
-                          ),
-                        },
-                      ]}
-                    />
-                  ) : tab === "Individual samples" ||
-                    tab === "Model results" ? (
-                    <SampleTable rows={data.items} />
-                  ) : tab === "Execution jobs" ? (
-                    <Table
-                      rows={data.items}
-                      columns={[
-                        { label: "Model", render: (j) => j.config.model.name },
-                        status,
-                        { label: "Error", render: (j) => j.error || "?" },
-                        {
-                          label: "Attempts",
-                          render: (j) => (
-                            <details>
-                              <summary>
-                                {j.attempts?.length || 0} attempts
-                              </summary>
-                              <Json value={j.attempts} />
-                            </details>
-                          ),
-                        },
-                      ]}
-                    />
-                  ) : data.items?.length ? (
-                    <Json value={data.items} />
-                  ) : (
-                    <Empty />
-                  )
-                }
-              </Remote>
+              <RunTab id={id!} tab={tab} path={paths[tab]} />
             </Panel>
           )}
         </>
       )}
+    </Remote>
+  );
+}
+
+function RunTab({ id, tab, path }: { id: string; tab: string; path: string }) {
+  const url = `/runs/${id}/${path}`;
+  if (tab === "Artifacts")
+    return (
+      <Remote<Items<Artifact>> path={url}>
+        {(data) => (
+          <Table
+            rows={data.items}
+            columns={[
+              { label: "File", render: (a) => a.name },
+              { label: "Size", render: (a) => `${a.size_bytes} bytes` },
+              {
+                label: "Download",
+                render: (a) => (
+                  <Action
+                    label="Download"
+                    run={() => download(`/artifacts/${a.id}/download`, a.name)}
+                  />
+                ),
+              },
+            ]}
+          />
+        )}
+      </Remote>
+    );
+  if (tab === "Individual samples" || tab === "Model results")
+    return (
+      <Remote<Items<SampleResult>> path={url}>
+        {(data) => <SampleTable rows={data.items} />}
+      </Remote>
+    );
+  if (tab === "Execution jobs")
+    return (
+      <Remote<Items<RunJob>> path={url} refresh>
+        {(data) => (
+          <Table
+            rows={data.items}
+            columns={[
+              { label: "Model", render: (j) => j.config.model.name },
+              status,
+              { label: "Error", render: (j) => j.error || "Not available" },
+              {
+                label: "Attempts",
+                render: (j) => (
+                  <details>
+                    <summary>{j.attempts.length} attempts</summary>
+                    <Json value={j.attempts} />
+                  </details>
+                ),
+              },
+            ]}
+          />
+        )}
+      </Remote>
+    );
+  return (
+    <Remote<Items<JsonValue>> path={url}>
+      {(data) => (data.items.length ? <Json value={data.items} /> : <Empty />)}
     </Remote>
   );
 }

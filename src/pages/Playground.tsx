@@ -1,3 +1,4 @@
+import type { EvaluationRun } from "../services/types";
 import { useNavigate } from "react-router-dom";
 import { Panel } from "../components/shared";
 import { Form } from "../components/form";
@@ -18,7 +19,7 @@ export function Playground() {
       </div>
       <Panel title="Configure a batch">
         {write ? (
-          <Form
+          <Form<EvaluationRun>
             path="/playground/runs"
             fields={[
               {

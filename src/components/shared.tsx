@@ -1,4 +1,3 @@
-import type { EndpointResponse } from "../services/types";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -12,7 +11,7 @@ export const text = (value: unknown) =>
     : typeof value === "object"
       ? JSON.stringify(value)
       : String(value);
-export const date = (value?: string) =>
+export const date = (value?: string | null) =>
   value ? new Date(value).toLocaleString() : "Not available";
 export function Badge({ value }: { value?: string }) {
   return (
@@ -77,7 +76,7 @@ export function ErrorBox({
     </div>
   );
 }
-export function Remote<T = EndpointResponse>({
+export function Remote<T = unknown>({
   path,
   children,
   refresh = false,
@@ -109,12 +108,12 @@ export function Remote<T = EndpointResponse>({
 export function Json({ value }: { value: unknown }) {
   return <pre className="json">{JSON.stringify(value, null, 2)}</pre>;
 }
-export function Table({
+export function Table<T extends Entity>({
   rows,
   columns,
 }: {
-  rows: Entity[];
-  columns: { label: string; render: (row: Entity) => ReactNode }[];
+  rows: T[];
+  columns: { label: string; render: (row: T) => ReactNode }[];
 }) {
   return rows.length ? (
     <div className="table-wrap">
@@ -141,20 +140,20 @@ export function Table({
     <Empty />
   );
 }
-export function Paged({
+export function Paged<T extends Entity>({
   path,
   columns,
 }: {
   path: string;
-  columns: { label: string; render: (r: Entity) => ReactNode }[];
+  columns: { label: string; render: (r: T) => ReactNode }[];
 }) {
   const [offset, setOffset] = useState(0);
   useEffect(() => setOffset(0), [path]);
   return (
-    <Remote
-      path={`${path}${path.includes("?") ? "&" : "Not available"}limit=50&offset=${offset}`}
+    <Remote<Page<T>>
+      path={`${path}${path.includes("?") ? "&" : "?"}limit=50&offset=${offset}`}
     >
-      {(data: Page) => (
+      {(data) => (
         <>
           <Table rows={data.items} columns={columns} />
           <div className="pagination">

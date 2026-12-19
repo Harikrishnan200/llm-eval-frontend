@@ -1,3 +1,4 @@
+import type { Model, ModelVersion, Page } from "../services/types";
 import { useParams } from "react-router-dom";
 import { api, post } from "../services/api";
 import {
@@ -16,7 +17,7 @@ export function ModelDetail() {
   const { id } = useParams();
   const write = useCanWrite();
   return (
-    <Remote path={`/models/${id}`}>
+    <Remote<Model> path={`/models/${id}`}>
       {(m) => (
         <>
           <Heading
@@ -128,7 +129,7 @@ export function ModelDetail() {
                 )
               }
             >
-              <Remote path={`/models/${id}/versions`}>
+              <Remote<Page<ModelVersion>> path={`/models/${id}/versions`}>
                 {(v) => (
                   <Table
                     rows={v.items}

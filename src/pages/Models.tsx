@@ -1,3 +1,4 @@
+import type { Model } from "../services/types";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -36,7 +37,7 @@ export function Models() {
                 Hugging Face text models are supported. Other architectures are
                 validated explicitly.
               </p>
-              <Form
+              <Form<Model>
                 fields={modelFields}
                 path="/models"
                 onSuccess={(m) => nav("/models/" + m.id)}
@@ -56,7 +57,7 @@ export function Models() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <Paged
+        <Paged<Model>
           path={`/models?q=${encodeURIComponent(q)}`}
           columns={[
             nameColumn("models"),

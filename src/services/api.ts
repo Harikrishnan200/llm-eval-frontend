@@ -1,4 +1,3 @@
-import type { EndpointResponse } from "./types";
 export type { Entity, Page } from "./types";
 export type Tokens = { access_token: string; refresh_token: string };
 let tokens: Tokens | null = null;
@@ -71,13 +70,13 @@ async function authorizedFetch(
   }
   return response;
 }
-export async function api<T = EndpointResponse>(
+export async function api<T = unknown>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
   return decode(await authorizedFetch(path, options));
 }
-export const post = <T = EndpointResponse>(path: string, body?: unknown) =>
+export const post = <T = unknown>(path: string, body?: unknown) =>
   api<T>(path, {
     method: "POST",
     body: body === undefined ? undefined : JSON.stringify(body),

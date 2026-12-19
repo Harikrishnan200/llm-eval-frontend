@@ -1,3 +1,8 @@
+import type {
+  InfrastructureResponse,
+  JobAttempt,
+  Page,
+} from "../services/types";
 import { post } from "../services/api";
 import { useAuth } from "../services/auth";
 import {
@@ -40,7 +45,7 @@ export function Infrastructure() {
           )}
         </Panel>
         <Panel title="Provider status">
-          <Remote path="/infrastructure/status" refresh>
+          <Remote<InfrastructureResponse> path="/infrastructure/status" refresh>
             {(d) => (
               <>
                 <Badge
@@ -68,7 +73,7 @@ export function Infrastructure() {
         </Panel>
       </div>
       <Panel title="Remote job attempts">
-        <Remote path="/infrastructure/jobs" refresh>
+        <Remote<Page<JobAttempt>> path="/infrastructure/jobs" refresh>
           {(d) => (
             <Table
               rows={d.items}

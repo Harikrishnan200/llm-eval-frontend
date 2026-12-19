@@ -1,7 +1,8 @@
+import type { OverviewResponse, LeaderboardResponse } from "../services/types";
 import { NewLink } from "./NewLink";
 import { Link } from "react-router-dom";
 import { ArrowRight, Server, Layers, Activity, Database } from "lucide-react";
-import { type Entity } from "../services/api";
+
 import { Panel, Remote, Empty } from "../components/shared";
 import { Button } from "../components/ui/button";
 import { Chart } from "../components/chart";
@@ -14,7 +15,7 @@ export function Overview() {
         description="Monitor your evaluation workspace, benchmark quality and remote compute."
         action={<NewLink />}
       />
-      <Remote path="/analytics/overview" refresh>
+      <Remote<OverviewResponse> path="/analytics/overview" refresh>
         {(data) => (
           <>
             <div className="stats">
@@ -41,17 +42,15 @@ export function Overview() {
                 title="Evaluation quality"
                 description="Measured metrics are grouped by compatible configurations."
               >
-                <Remote path="/leaderboard">
+                <Remote<LeaderboardResponse> path="/leaderboard">
                   {(board) =>
                     board.groups?.length ? (
                       <Chart
                         title="Measured comparison scores"
-                        labels={board.groups[0].items.map((r: Entity) =>
+                        labels={board.groups[0].items.map((r) =>
                           r.model_version_id.slice(0, 8),
                         )}
-                        values={board.groups[0].items.map(
-                          (r: Entity) => r.value,
-                        )}
+                        values={board.groups[0].items.map((r) => r.value)}
                       />
                     ) : (
                       <Empty message="No comparable scores yet." />

@@ -1,22 +1,67 @@
 export type Json =
   string | number | boolean | null | Json[] | { [key: string]: Json };
+export interface Entity {
+  id: string;
+  created_at?: string;
+}
+export interface NamedEntity extends Entity {
+  name: string;
+}
 export interface ModelMetadata {
   name: string;
   quantization: string;
   context_length: number;
   description: string;
-  license: string;
+  license?: string | null;
   modality: string;
-  architectures: string[];
+  architectures?: string[];
+  parameter_count?: number;
+  validation_status?: string;
 }
-export interface Configuration extends ModelMetadata {
-  quality_thresholds?: Record<string, { operator: string; value: number }>;
-  models: ModelMetadata[];
-  model: ModelMetadata & { name: string };
-  generation: Record<string, Json>;
-  execution: Record<string, Json>;
-  runner_version: string;
-  parameter_count: number;
+export interface Model extends NamedEntity {
+  source: string;
+  repository_id: string;
+  archived: boolean;
+  validation_status: string;
+  details: ModelMetadata;
+}
+export interface ModelVersion extends Entity {
+  model_id: string;
+  revision: string;
+  config: ModelMetadata;
+}
+export interface Dataset extends NamedEntity {
+  category: string;
+  source: string;
+  sensitive: boolean;
+  archived: boolean;
+  details: Record<string, Json>;
+}
+export interface DatasetVersion extends Entity {
+  dataset_id: string;
+  checksum: string;
+  sample_count: number;
+  provenance: Record<string, Json>;
+}
+export interface SampleContent {
+  input: string;
+  expected_output: Json;
+  context: string[];
+  metadata?: Record<string, Json>;
+}
+export interface DatasetSample extends Entity {
+  sample_id: string;
+  content: SampleContent;
+}
+export interface SampleResult extends Entity {
+  job_id: string;
+  run_id: string;
+  sample_id: string;
+  content: SampleContent & {
+    response: string | null;
+    scores: Record<string, number>;
+    error: Json;
+  };
 }
 export interface SuiteDefinition {
   description: string;
@@ -24,48 +69,52 @@ export interface SuiteDefinition {
   scorer: string | null;
   status: string;
 }
-export interface SampleContent {
-  input: string;
-  response: string | null;
-  expected_output: Json;
-  context: string[];
-  scores: Record<string, number>;
-  error: Json;
-}
-export interface Entity {
-  id: string;
-  name?: string;
-  created_at?: string;
-  status?: string;
-  source: string;
-  repository_id: string;
-  validation_status: string;
-  details: ModelMetadata;
-  config: Configuration;
-  revision: string;
-  sample_count: number;
-  category: string;
-  sensitive: boolean;
+export interface Suite extends NamedEntity {
   slug: string;
   definition: SuiteDefinition;
-  content: SampleContent;
-  sample_id: string;
+}
+export interface RunConfiguration {
+  models: ModelMetadata[];
+  generation: Record<string, Json>;
+  execution: Record<string, Json>;
+  runner_version: string;
+  quality_thresholds: Record<string, { operator: string; value: number }>;
+}
+export interface EvaluationRun extends NamedEntity {
+  status: string;
+  config: RunConfiguration;
   quality_gate: Json;
-  attempts: Entity[];
-  error: string | null;
+}
+export interface JobAttempt extends Entity {
   job_id: string;
-  model_version_id: string;
-  value: number;
-  metric: string;
-  size_bytes: number;
-  email: string;
-  role: string;
-  active: boolean;
+  number: number;
   remote_ref: string;
   remote_status: string;
-  number: number;
-  submitted_at: string;
-  measurement: Record<string, string>;
+  submitted_at: string | null;
+  error: string | null;
+}
+export interface RunJob extends Entity {
+  model_version_id: string;
+  status: string;
+  config: { model: ModelMetadata };
+  error: string | null;
+  attempts: JobAttempt[];
+}
+export interface Artifact extends Entity {
+  job_id: string;
+  name: string;
+  size_bytes: number;
+}
+export interface Metric extends Entity {
+  model_version_id: string;
+  metric: string;
+  value: number;
+  sample_count: number;
+}
+export interface User extends Entity {
+  email: string;
+  role: "admin" | "evaluator" | "viewer";
+  active: boolean;
 }
 export interface Page<T = Entity> {
   items: T[];
@@ -73,41 +122,52 @@ export interface Page<T = Entity> {
   offset: number;
   has_more: boolean;
 }
+export interface Items<T> {
+  items: T[];
+}
 export interface ComparisonGroup {
   compatibility_key: string;
   suite: string;
   metric: string;
   dataset_version: string;
   higher_is_better: boolean;
-  items: Entity[];
+  items: Metric[];
 }
-export interface EndpointResponse extends Entity, Page {
+export interface LeaderboardResponse {
+  groups: ComparisonGroup[];
+}
+export interface OverviewResponse {
   models: number;
   datasets: number;
   runs: number;
   samples: number;
   run_statuses: Record<string, number>;
-  recent_runs: Entity[];
-  groups: ComparisonGroup[];
-  dataset: Entity;
+  recent_runs: EvaluationRun[];
+}
+export interface QuotaResponse {
   reserved_upper_bound_hours: number;
   budget_hours: number;
   estimated_remaining_hours: number;
   window_days: number;
   authoritative_balance: {
     checked_at: string;
-    resources: { gpu: { remaining_hours: number } };
+    resources: { gpu?: { remaining_hours: number } };
   } | null;
+}
+export interface InfrastructureResponse {
   connection_verified: boolean;
   provider: string;
   accelerator_preference: string;
   concurrency_limit: number;
   worker_heartbeat: { timestamp: string } | null;
-  preferences: Record<string, Json>;
 }
-
-export type Preferences = {
+export interface Preferences {
   theme: string;
   default_sample_limit: number;
   default_timeout_seconds: number;
-};
+}
+export interface SettingsResponse {
+  kaggle_configured: boolean;
+  hf_token_configured: boolean;
+  preferences: Preferences;
+}

@@ -1,8 +1,16 @@
+import type {
+  Model,
+  ModelVersion,
+  Dataset,
+  DatasetVersion,
+  Suite,
+  EvaluationRun,
+} from "./services/types";
 import type { Preferences } from "./services/types";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueries, useMutation } from "@tanstack/react-query";
-import { api, type Page, type Entity } from "./services/api";
+import { api, type Page } from "./services/api";
 import {
   Panel,
   Remote,
@@ -32,41 +40,44 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const models = useQuery({
     queryKey: ["wizard-models"],
-    queryFn: () => api<Page>("/models?limit=200"),
+    queryFn: () => api<Page<Model>>("/models?limit=200"),
   });
   const datasets = useQuery({
     queryKey: ["wizard-datasets"],
-    queryFn: () => api<Page>("/datasets?limit=200"),
+    queryFn: () => api<Page<Dataset>>("/datasets?limit=200"),
   });
   const suites = useQuery({
     queryKey: ["wizard-suites"],
-    queryFn: () => api<Page>("/suites"),
+    queryFn: () => api<Page<Suite>>("/suites"),
   });
   const versions = useQueries({
     queries: (models.data?.items || []).map((m) => ({
       queryKey: ["model-versions", m.id],
-      queryFn: () => api<Page>(`/models/${m.id}/versions`),
+      queryFn: () => api<Page<ModelVersion>>(`/models/${m.id}/versions`),
     })),
   });
   const dataVersions = useQueries({
     queries: (datasets.data?.items || []).map((d) => ({
       queryKey: ["dataset-versions", d.id],
-      queryFn: () => api<Page>(`/datasets/${d.id}/versions`),
+      queryFn: () => api<Page<DatasetVersion>>(`/datasets/${d.id}/versions`),
     })),
   });
   const available = versions.flatMap((v, index) =>
     (v.data?.items || []).map(
       (version) =>
-        ({ ...version, model: models.data!.items[index] }) as Entity & {
-          model: Entity;
+        ({ ...version, model: models.data!.items[index] }) as ModelVersion & {
+          model: Model;
         },
     ),
   );
   const dataAvailable = dataVersions.flatMap((v, index) =>
     (v.data?.items || []).map(
       (version) =>
-        ({ ...version, dataset: datasets.data!.items[index] }) as Entity & {
-          dataset: Entity;
+        ({
+          ...version,
+          dataset: datasets.data!.items[index],
+        }) as DatasetVersion & {
+          dataset: Dataset;
         },
     ),
   );
@@ -90,7 +101,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   };
   const mutation = useMutation({
     mutationFn: () =>
-      api<Entity>("/runs", {
+      api<EvaluationRun>("/runs", {
         method: "POST",
         headers: { "Idempotency-Key": requestKey },
         body: JSON.stringify(body),

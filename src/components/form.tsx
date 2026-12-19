@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { EndpointResponse } from "../services/types";
+
 import { api } from "../services/api";
 import { Button } from "./ui/button";
 import { ErrorBox } from "./shared";
@@ -16,7 +16,7 @@ export type Field = {
   options?: string[];
   hint?: string;
 };
-export function Form({
+export function Form<T = unknown>({
   fields,
   path,
   method = "POST",
@@ -26,7 +26,7 @@ export function Form({
   fields: Field[];
   path: string;
   method?: string;
-  onSuccess?: (data: EndpointResponse) => void;
+  onSuccess?: (data: T) => void;
   transform?: (data: Record<string, unknown>) => unknown;
 }) {
   const schema = z.object(
@@ -55,7 +55,7 @@ export function Form({
   const cache = useQueryClient();
   const mutation = useMutation({
     mutationFn: (values: Record<string, unknown>) =>
-      api(path, {
+      api<T>(path, {
         method,
         body: JSON.stringify(transform ? transform(values) : values),
       }),

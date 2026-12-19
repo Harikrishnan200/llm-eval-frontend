@@ -1,4 +1,5 @@
-import { type Entity } from "../services/api";
+import type { Suite, Page, Items, Json as JsonValue } from "../services/types";
+
 import { Panel, Remote, Badge, Json } from "../components/shared";
 import { Heading } from "../components/sections";
 export function Suites() {
@@ -8,10 +9,10 @@ export function Suites() {
         title="Evaluation suites"
         description="Explore capability coverage, scorer definitions and implementation status."
       />
-      <Remote path="/suites">
+      <Remote<Page<Suite>> path="/suites">
         {(s) => (
           <div className="suite-grid">
-            {s.items.map((r: Entity) => (
+            {s.items.map((r) => (
               <Panel
                 key={r.id}
                 title={r.name || r.id}
@@ -33,7 +34,9 @@ export function Suites() {
         title="Benchmark support matrix"
         description="Listing does not imply an implemented native benchmark protocol."
       >
-        <Remote path="/benchmarks">{(d) => <Json value={d.items} />}</Remote>
+        <Remote<Items<JsonValue>> path="/benchmarks">
+          {(d) => <Json value={d.items} />}
+        </Remote>
       </Panel>
     </>
   );

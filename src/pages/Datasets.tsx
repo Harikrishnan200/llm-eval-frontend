@@ -1,3 +1,4 @@
+import type { Dataset } from "../services/types";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -27,7 +28,7 @@ export function Datasets() {
                 title="Import a Hub dataset file"
                 trigger={<Button variant="outline">Import dataset</Button>}
               >
-                <Form
+                <Form<{ dataset: Dataset }>
                   path="/datasets/import"
                   fields={[
                     { name: "name", label: "Name", required: true },
@@ -72,7 +73,7 @@ export function Datasets() {
                   </Button>
                 }
               >
-                <Form
+                <Form<Dataset>
                   fields={datasetFields}
                   path="/datasets"
                   onSuccess={(d) => nav("/datasets/" + d.id)}
@@ -90,7 +91,7 @@ export function Datasets() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <Paged
+        <Paged<Dataset>
           path={`/datasets?q=${encodeURIComponent(q)}`}
           columns={[
             nameColumn("datasets"),

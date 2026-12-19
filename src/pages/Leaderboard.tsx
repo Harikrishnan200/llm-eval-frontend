@@ -1,6 +1,7 @@
+import type { LeaderboardResponse, Items } from "../services/types";
 import { useState } from "react";
 import { toast } from "sonner";
-import { type Entity } from "../services/api";
+
 import { Panel, Remote, Table, Empty } from "../components/shared";
 import { Form } from "../components/form";
 import { Chart } from "../components/chart";
@@ -24,7 +25,7 @@ export function Leaderboard() {
           value={suite}
           onChange={(e) => setSuite(e.target.value)}
         />
-        <Remote
+        <Remote<LeaderboardResponse>
           path={`/leaderboard${suite ? "?suite=" + encodeURIComponent(suite) : ""}`}
         >
           {(d) =>
@@ -42,10 +43,8 @@ export function Leaderboard() {
                   </p>
                   <Chart
                     title={g.metric}
-                    labels={g.items.map((x: Entity) =>
-                      x.model_version_id.slice(0, 8),
-                    )}
-                    values={g.items.map((x: Entity) => x.value)}
+                    labels={g.items.map((x) => x.model_version_id.slice(0, 8))}
+                    values={g.items.map((x) => x.value)}
                   />
                   <Table
                     rows={g.items}
@@ -67,7 +66,7 @@ export function Leaderboard() {
         </Remote>
       </Panel>
       <Panel title="Compare completed runs">
-        <Form
+        <Form<Items<unknown>>
           path="/compare"
           fields={[
             {

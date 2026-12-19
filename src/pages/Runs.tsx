@@ -1,6 +1,7 @@
+import type { EvaluationRun } from "../services/types";
 import { NewLink } from "./NewLink";
 import { useState } from "react";
-import { type Entity } from "../services/api";
+
 import { Panel, Paged } from "../components/shared";
 import { Heading, nameColumn, created, status } from "../components/sections";
 export function Runs() {
@@ -40,17 +41,14 @@ export function Runs() {
             ))}
           </select>
         </div>
-        <Paged
+        <Paged<EvaluationRun>
           path={`/runs?q=${encodeURIComponent(q)}${filter ? "&status=" + filter : ""}`}
           columns={[
             nameColumn("runs"),
             status,
             {
               label: "Models",
-              render: (r) =>
-                r.config.models
-                  .map((m: Entity["config"]["model"]) => m.name)
-                  .join(", "),
+              render: (r) => r.config.models.map((m) => m.name).join(", "),
             },
             created,
           ]}

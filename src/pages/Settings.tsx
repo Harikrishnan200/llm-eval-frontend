@@ -1,5 +1,6 @@
+import type { User, SettingsResponse, Items } from "../services/types";
 import type { Preferences } from "../services/types";
-import type { Entity } from "../services/types";
+
 import { useAuth } from "../services/auth";
 import { Panel, Remote, Table, Badge, Json, Modal } from "../components/shared";
 import { Button } from "../components/ui/button";
@@ -32,7 +33,9 @@ export function Settings() {
       </div>
       <div className="two-col">
         <Panel title="Integration configuration">
-          <Remote path="/settings">{(s) => <Json value={s} />}</Remote>
+          <Remote<SettingsResponse> path="/settings">
+            {(s) => <Json value={s} />}
+          </Remote>
         </Panel>
         <Panel title="Default evaluation preferences">
           <Remote<Preferences> path="/preferences">
@@ -60,7 +63,7 @@ export function Settings() {
         </Panel>
       </div>
       <Panel title="Users">
-        <Remote<Entity[]> path="/users">
+        <Remote<User[]> path="/users">
           {(u) => (
             <Table
               rows={u}
@@ -97,7 +100,7 @@ export function Settings() {
         </Modal>
       </Panel>
       <Panel title="Quality policies">
-        <Remote path="/quality-policies">
+        <Remote<Items<unknown>> path="/quality-policies">
           {(d) => <Json value={d.items} />}
         </Remote>
         <Modal

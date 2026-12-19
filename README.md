@@ -77,9 +77,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Nine unit/integration tests cover authentication, serialized refresh, expired-token
+Eleven unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure. The browser test uses explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. The browser test uses explicitly mocked test-only responses to verify desktop
 login/navigation and mobile navigation without launching jobs. Independent CI runs
 these checks and builds Docker. CI itself has not run on a remote repository.
 
@@ -100,3 +100,9 @@ requested evaluation mode or integration is complete. No GPU evaluation is run b
 
 The production build currently warns about chart bundle size. Further route/chart
 code splitting and broader accessibility/browser coverage remain improvements.
+
+Resource response contracts are separate interfaces for models/versions, datasets/versions,
+runs/jobs/attempts, samples, artifacts, users and analytics. Generic transport defaults
+to unknown; tables, pagination, forms and remote views declare their resource type.
+Charts load the ECharts renderer lazily so login and registry routes do not eagerly
+load the chart module. The renderer remains a separate vendor-sized chunk.

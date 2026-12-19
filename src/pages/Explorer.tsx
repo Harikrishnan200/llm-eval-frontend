@@ -1,3 +1,4 @@
+import type { SampleResult, Page } from "../services/types";
 import { useState } from "react";
 import { Panel, Remote } from "../components/shared";
 import { Heading, SampleTable } from "../components/sections";
@@ -16,7 +17,7 @@ export function Explorer() {
           value={run}
           onChange={(e) => setRun(e.target.value)}
         />
-        <Remote
+        <Remote<Page<SampleResult>>
           path={`/results${run ? "?run_id=" + encodeURIComponent(run) : ""}`}
         >
           {(d) => <SampleTable rows={d.items} />}
