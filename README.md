@@ -108,3 +108,11 @@ runs/jobs/attempts, samples, artifacts, users and analytics. Generic transport d
 to unknown; tables, pagination, forms and remote views declare their resource type.
 Charts load the ECharts renderer lazily so login and registry routes do not eagerly
 load the chart module. The renderer remains a separate vendor-sized chunk.
+
+`npm run test:e2e` owns a Vite server in the Node test-launcher process and closes
+it after Playwright exits. This avoids shell process-tree cleanup on Windows.
+Port 5173 must be free; the launcher never kills or silently reuses another server.
+To test an existing frontend instead, set `PLAYWRIGHT_BASE_URL=http://localhost:3000`
+and run the same command. No server is started or stopped in external mode. Browser
+API interception remains enabled, so these tests do not submit real GPU jobs.
+Direct `npx playwright test` expects an already-running server at the configured URL.

@@ -9,7 +9,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/test-e2e.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "contracts": "node scripts/generate-contracts.mjs && prettier --write src/services/contracts.ts src/services/openapi.json"
   },
