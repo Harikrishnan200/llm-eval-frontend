@@ -6,6 +6,7 @@ import { Panel, Remote, Table, Empty } from "../components/shared";
 import { Form } from "../components/form";
 import { Chart } from "../components/chart";
 import { Heading } from "../components/sections";
+import { WeightedRankings } from "../components/weighted-rankings";
 export function Leaderboard() {
   const [suite, setSuite] = useState("");
   return (
@@ -14,10 +15,7 @@ export function Leaderboard() {
         title="Leaderboard"
         description="Compare measured metrics only within compatible evaluation groups."
       />
-      <div className="notice">
-        Overall weighted ranking is not yet available. Unsupported and
-        incomplete capability coverage is excluded.
-      </div>
+      <WeightedRankings />
       <Panel title="Measured comparison groups">
         <input
           aria-label="Filter suite"

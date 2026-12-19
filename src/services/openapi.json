@@ -2957,6 +2957,145 @@
         }
       }
     },
+    "/api/v1/ranking-policies": {
+      "get": {
+        "tags": ["weighted rankings"],
+        "summary": "List Policies",
+        "operationId": "list_policies_api_v1_ranking_policies_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["weighted rankings"],
+        "summary": "Create Policy",
+        "operationId": "create_policy_api_v1_ranking_policies_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankingPolicyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rankings": {
+      "post": {
+        "tags": ["weighted rankings"],
+        "summary": "Rankings",
+        "operationId": "rankings_api_v1_rankings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/settings": {
       "get": {
         "tags": ["settings and infrastructure"],
@@ -3009,6 +3148,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/preferences": {
+      "get": {
+        "tags": ["settings and infrastructure"],
+        "summary": "Preferences",
+        "operationId": "preferences_api_v1_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
                 }
               }
             }
@@ -3701,6 +3864,158 @@
         "type": "object",
         "required": ["name", "thresholds"],
         "title": "PolicyCreate"
+      },
+      "Preferences": {
+        "properties": {
+          "theme": {
+            "type": "string",
+            "enum": ["light", "dark", "system"],
+            "title": "Theme"
+          },
+          "default_sample_limit": {
+            "type": "integer",
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Default Sample Limit"
+          },
+          "default_timeout_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "title": "Default Timeout Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "theme",
+          "default_sample_limit",
+          "default_timeout_seconds"
+        ],
+        "title": "Preferences"
+      },
+      "RankingComponent": {
+        "properties": {
+          "suite": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Suite"
+          },
+          "dataset_version_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Dataset Version Id"
+          },
+          "metric": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Metric"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000000,
+            "minimum": 0.000001,
+            "title": "Weight",
+            "default": 1
+          },
+          "lower_bound": {
+            "type": "number",
+            "maximum": 1000000000000,
+            "minimum": -1000000000000,
+            "title": "Lower Bound"
+          },
+          "upper_bound": {
+            "type": "number",
+            "maximum": 1000000000000,
+            "minimum": -1000000000000,
+            "title": "Upper Bound"
+          },
+          "higher_is_better": {
+            "type": "boolean",
+            "title": "Higher Is Better"
+          },
+          "minimum_samples": {
+            "type": "integer",
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Minimum Samples",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "suite",
+          "dataset_version_id",
+          "metric",
+          "lower_bound",
+          "upper_bound",
+          "higher_is_better"
+        ],
+        "title": "RankingComponent"
+      },
+      "RankingPolicyCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Description",
+            "default": ""
+          },
+          "category_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "maxProperties": 30,
+            "minProperties": 1,
+            "title": "Category Weights"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/RankingComponent"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Components"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["name", "category_weights", "components"],
+        "title": "RankingPolicyCreate"
+      },
+      "RankingRequest": {
+        "properties": {
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Run Ids"
+          },
+          "policy_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Policy Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["run_ids", "policy_id"],
+        "title": "RankingRequest"
       },
       "Refresh": {
         "properties": {

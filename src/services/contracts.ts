@@ -65,6 +65,28 @@ export type PolicyCreate = {
   name: string;
   thresholds: Record<string, ThresholdRule>;
 };
+export type Preferences = {
+  theme: "light" | "dark" | "system";
+  default_sample_limit: number;
+  default_timeout_seconds: number;
+};
+export type RankingComponent = {
+  suite: string;
+  dataset_version_id: string;
+  metric: string;
+  weight?: number;
+  lower_bound: number;
+  upper_bound: number;
+  higher_is_better: boolean;
+  minimum_samples?: number;
+};
+export type RankingPolicyCreate = {
+  name: string;
+  description?: string;
+  category_weights: Record<string, number>;
+  components: RankingComponent[];
+};
+export type RankingRequest = { run_ids: string[]; policy_id: string };
 export type Refresh = { refresh_token: string };
 export type RunCreate = {
   name: string;

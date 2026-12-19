@@ -64,6 +64,13 @@ export interface SampleResult extends Entity {
   };
 }
 export interface SuiteDefinition {
+  metrics?: {
+    name: string;
+    unit: string;
+    range: [number | null, number | null];
+    higher_is_better: boolean;
+    aggregation: string;
+  }[];
   description: string;
   capabilities: string[];
   scorer: string | null;

@@ -77,9 +77,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Eleven unit/integration tests cover authentication, serialized refresh, expired-token
+Twenty unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Five browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Seven browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -97,7 +97,7 @@ real routes in both light and dark modes with zero JavaScript runtime errors.
 ## Current limitations
 
 The backend remains in development. Safe sandboxed coding, vision attachments, judge
-models, native benchmark adapters, weighted overall ranking and full regression UX
+models, native benchmark adapters and full regression UX
 are not yet available. Raw artifact/configuration inspectors are intentionally retained
 for reproducibility. Some advanced dataset mappings and baseline selection still use
 the backend API. This UI is a working control-plane client, not a claim that every
@@ -138,3 +138,24 @@ the resolved theme. An external `theme-init.js` applies the saved preference bef
 rendering under the production self-script Content Security Policy. Browser tests
 save ignored desktop, sign-in, dialog and mobile screenshots to
 `test-results/appearance/` for visual review.
+
+
+## Weighted rankings
+
+The Leaderboard combines existing measurements with an immutable ranking policy.
+Administrators and evaluators can create policies using guided suite, registered
+metric and immutable dataset-version selectors. Every metric has explicit bounds,
+direction, minimum sample coverage and positive weight; category weights control
+the contribution of each suite. Finite declared registry ranges are prefilled;
+unbounded metrics require the user to enter meaningful bounds. Policy validation
+rejects duplicate components, unordered bounds and invalid weights.
+
+Every role can select an existing policy and completed runs, then compute a ranking
+without starting inference. The backend groups compatible environments, excludes
+incomplete coverage or failed quality gates, and returns weighted scores out of100.
+The UI shows category contributions, raw metric breakdowns, normalization/clipping,
+excluded-job reasons and a JSON export. Results explicitly state that statistical
+significance is not assessed and scores apply to the selected policy. Empty or
+unavailable data is never replaced with invented scores. Browser fixtures exercise
+policy creation, ranking inspection/export and viewer-only access; they do not
+create real evaluations or GPU jobs.

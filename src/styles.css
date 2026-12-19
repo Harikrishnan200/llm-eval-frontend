@@ -1024,3 +1024,63 @@ textarea::placeholder {
 .sidebar .workspace small {
   color: #9daec5;
 }
+
+.ranking-component {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+}
+.ranking-component legend {
+  padding: 0 7px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.ranking-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.ranking-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+}
+.ranking-run-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 250px;
+  overflow: auto;
+}
+.ranking-group {
+  margin: 25px 0;
+}
+.ranking-group h3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.ranking-policy {
+  min-width: 0;
+  overflow: auto;
+}
+@media (max-width: 1100px) {
+  .ranking-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .ranking-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ranking-breakdown {
+  margin-top: 18px;
+}
+.ranking-breakdown table {
+  min-width: 850px;
+}
