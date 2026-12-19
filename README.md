@@ -98,8 +98,10 @@ for reproducibility. Some advanced dataset mappings and baseline selection still
 the backend API. This UI is a working control-plane client, not a claim that every
 requested evaluation mode or integration is complete. No GPU evaluation is run by CI.
 
-The production build currently warns about chart bundle size. Further route/chart
-code splitting and broader accessibility/browser coverage remain improvements.
+The initial JavaScript chunk is now about 587 kB (180 kB gzip), down from 1,071 kB.
+The lazy chart renderer is a separate 485 kB chunk. The initial chunk still triggers
+Vite's default size warning; further route splitting and broader browser coverage
+remain improvements.
 
 Resource response contracts are separate interfaces for models/versions, datasets/versions,
 runs/jobs/attempts, samples, artifacts, users and analytics. Generic transport defaults

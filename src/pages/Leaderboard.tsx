@@ -35,10 +35,10 @@ export function Leaderboard() {
                   key={`${g.compatibility_key}-${g.metric}-${g.dataset_version}`}
                 >
                   <h3>
-                    {g.suite} ? {g.metric}
+                    {g.suite} | {g.metric}
                   </h3>
                   <p className="muted">
-                    Dataset {g.dataset_version} ?{" "}
+                    Dataset {g.dataset_version} |{" "}
                     {g.higher_is_better ? "Higher" : "Lower"} is better
                   </p>
                   <Chart
