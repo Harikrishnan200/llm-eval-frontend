@@ -4,6 +4,12 @@ import path from "node:path";
 import { parseEnv } from "node:util";
 import { chromium } from "@playwright/test";
 const origin = process.env.UI_URL || "http://127.0.0.1:5173";
+const theme = process.env.UI_THEME;
+if (theme && !["light", "dark", "system"].includes(theme))
+  throw new Error("UI_THEME must be light, dark or system");
+const screenshotDir = theme
+  ? `test-results/live/${theme}`
+  : "test-results/live";
 if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname))
   throw new Error("Live smoke credentials are restricted to loopback hosts");
 const env = parseEnv(
@@ -16,9 +22,27 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 let tokens;
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
-fs.mkdirSync("test-results/live", { recursive: true });
+fs.mkdirSync(screenshotDir, { recursive: true });
 try {
   await page.goto(origin);
+  if (theme) {
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption(theme);
+    await page.waitForFunction((mode) => {
+      const resolved =
+        mode === "system"
+          ? matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+          : mode;
+      return document.documentElement.dataset.theme === resolved;
+    }, theme);
+    await page.screenshot({
+      path: `${screenshotDir}/login.png`,
+      fullPage: true,
+    });
+  }
   const login = page.waitForResponse(
     (r) => r.url().endsWith("/auth/login") && r.request().method() === "POST",
   );
@@ -62,20 +86,27 @@ try {
     await page.waitForTimeout(700);
     if (!(await page.locator("h1").count()))
       throw new Error("Missing page heading: " + route);
+    if (
+      theme &&
+      (await page
+        .getByRole("combobox", { name: "Appearance", exact: true })
+        .inputValue()) !== theme
+    )
+      throw new Error("Appearance changed while navigating: " + route);
     await page.screenshot({
-      path: `test-results/live/${String(i + 1).padStart(2, "0")}.png`,
+      path: `${screenshotDir}/${String(i + 1).padStart(2, "0")}.png`,
       fullPage: true,
     });
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
-    path: "test-results/live/mobile.png",
+    path: `${screenshotDir}/mobile.png`,
     fullPage: true,
   });
   await page.getByRole("button", { name: "Toggle navigation" }).click();
   await page.getByRole("dialog").waitFor();
   await page.screenshot({
-    path: "test-results/live/mobile-drawer.png",
+    path: `${screenshotDir}/mobile-drawer.png`,
     fullPage: true,
   });
   await page.keyboard.press("Escape");
@@ -84,7 +115,8 @@ try {
     JSON.stringify({
       pages: routes.length,
       runtimeErrors: errors.length,
-      screenshots: "test-results/live",
+      screenshots: screenshotDir,
+      appearance: theme || "default",
       writes: "auth login/logout only",
     }),
   );
