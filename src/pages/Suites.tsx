@@ -1,7 +1,14 @@
-import type { Suite, Page, Items, Json as JsonValue } from "../services/types";
+import type { Suite, Page, Items } from "../services/types";
 
-import { Panel, Remote, Badge, Json } from "../components/shared";
+import { Panel, Remote, Badge, Json, Table } from "../components/shared";
 import { Heading } from "../components/sections";
+interface BenchmarkEntry {
+  name: string;
+  category: string;
+  status: string;
+  reason: string;
+  protocols?: string[];
+}
 export function Suites() {
   return (
     <>
@@ -14,8 +21,9 @@ export function Suites() {
           <div>
             <dt>Experimental</dt>
             <dd>
-              Runnable custom scoring with limited coverage and validation. This
-              does not imply a complete native benchmark implementation.
+              Runnable scoring or a supported protocol with limited coverage and
+              validation. This does not imply a complete native benchmark
+              implementation.
             </dd>
           </div>
           <div>
@@ -63,8 +71,37 @@ export function Suites() {
         title="Benchmark support matrix"
         description="Listing does not imply an implemented native benchmark protocol."
       >
-        <Remote<Items<JsonValue>> path="/benchmarks">
-          {(d) => <Json value={d.items} />}
+        <Remote<Items<BenchmarkEntry>> path="/benchmarks">
+          {(d) => (
+            <Table
+              rows={d.items.map((item) => ({
+                ...item,
+                id: `${item.category}-${item.name}`,
+              }))}
+              columns={[
+                {
+                  label: "Benchmark",
+                  render: (item) => <strong>{item.name}</strong>,
+                },
+                { label: "Category", render: (item) => item.category },
+                {
+                  label: "Status",
+                  render: (item) => <Badge value={item.status} />,
+                },
+                {
+                  label: "Protocol",
+                  render: (item) =>
+                    item.protocols?.length
+                      ? item.protocols.join(", ")
+                      : "Not implemented",
+                },
+                {
+                  label: "Coverage and limitations",
+                  render: (item) => item.reason,
+                },
+              ]}
+            />
+          )}
         </Remote>
       </Panel>
     </>

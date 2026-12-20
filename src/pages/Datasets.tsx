@@ -12,6 +12,7 @@ import {
   useCanWrite,
   datasetFields,
 } from "../components/sections";
+import { BenchmarkImports } from "../components/benchmark-import";
 export function Datasets() {
   const [q, setQ] = useState("");
   const write = useCanWrite();
@@ -83,6 +84,7 @@ export function Datasets() {
           )
         }
       />
+      <BenchmarkImports />
       <Panel title="Dataset registry">
         <input
           className="search"

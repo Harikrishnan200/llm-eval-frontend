@@ -1097,3 +1097,54 @@ textarea::placeholder {
   overflow-wrap: anywhere;
   margin-bottom: 8px;
 }
+
+.benchmark-protocols {
+  display: grid;
+  gap: 16px;
+}
+.benchmark-protocol {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 20px;
+  min-width: 0;
+}
+.benchmark-protocol h3 {
+  margin: 0;
+}
+.benchmark-protocol > p {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.benchmark-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 15px 0;
+}
+.benchmark-facts span {
+  font-size: 11px;
+  background: var(--subtle);
+  color: var(--secondary-text);
+  border: 1px solid var(--border);
+  padding: 5px 9px;
+  border-radius: 5px;
+}
+.benchmark-form,
+.benchmark-success {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.benchmark-form > label {
+  max-width: 650px;
+}
+.benchmark-form small {
+  line-height: 1.5;
+}
+.benchmark-protocol a {
+  font-size: 12px;
+}
+.benchmark-protocol a svg {
+  display: inline;
+  vertical-align: middle;
+}

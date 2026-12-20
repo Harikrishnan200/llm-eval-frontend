@@ -77,9 +77,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Twenty unit/integration tests cover authentication, serialized refresh, expired-token
+Twenty-one unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Seven browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Nine browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -169,3 +169,20 @@ Ignored local evidence is stored under `test-results/live-ranking/`; the local
 verification helper is `.runtime/live-ranking-check.mjs` and reads credentials
 without logging them. The seven mocked browser tests also pass against the
 Docker-served UI at localhost:3000.
+
+
+## Native benchmark import
+
+Datasets shows the backend's supported native benchmark protocols as readable
+cards with source, license, split, shot count and protocol version. Writers can
+import a protocol by naming the dataset, optionally setting its source revision
+and explicitly accepting the linked license. Consent starts unchecked and resets
+when the form is reopened. Successful import shows the immutable version's
+sample count and a dataset-detail link, and refreshes dataset selectors.
+
+GSM8K is explicitly experimental and zero-shot. Its scores must not be treated as
+a five-shot harness reproduction. Evaluation suites displays the benchmark support
+matrix as a table with implemented protocol IDs and coverage limitations. Browser
+tests use intercepted fixtures only, covering consent, source errors/retry, success,
+viewer-only access and Light/Dark/mobile layouts; no public dataset import or GPU
+job is performed by these tests.
