@@ -246,3 +246,13 @@ isolated CPU verification determines final function-test results. Historical
 baseline fields remain readable without enabling agentic evaluation. Browser
 tests cover ordinary function creation, lost-response reconciliation, argument
 validation and report pagination without creating real datasets or GPU jobs.
+
+
+A live Docker check saved one ordinary Python addition task with three explicit
+return-value cases through the guided creator. The resulting immutable version
+contains one sample, retains all three cases and is marked sensitive. The check
+reconciles the registry before creating data and does not start an evaluation.
+Ignored evidence is under `test-results/live-coding/`; the local helper is
+`.runtime/live-coding-task.mjs`. All fifteen browser tests and the live cookie-session
+regression check passed against the deployed ordinary-coding build. Agentic
+creation remains deferred.
