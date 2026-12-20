@@ -83,3 +83,65 @@ it("reuses the reviewed idempotency key after an ambiguous submission failure", 
   expect(keys[0]).toBe(keys[1]);
   vi.unstubAllGlobals();
 });
+
+it("does not continue with an automatically selected offline coding suite", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => {
+      const path = String(url).split("?")[0];
+      let items: unknown[] = [];
+      if (path.endsWith("/preferences"))
+        return new Response(
+          JSON.stringify({
+            theme: "system",
+            default_sample_limit: 2,
+            default_timeout_seconds: 900,
+          }),
+        );
+      if (path.endsWith("/models"))
+        items = [{ id: "m", name: "Model", validation_status: "validated" }];
+      if (path.endsWith("/models/m/versions"))
+        items = [
+          {
+            id: "mv",
+            revision: "a".repeat(40),
+            config: { context_length: 1024, quantization: "fp16" },
+          },
+        ];
+      if (path.endsWith("/datasets"))
+        items = [{ id: "d", name: "Coding data", category: "coding" }];
+      if (path.endsWith("/datasets/d/versions"))
+        items = [{ id: "dv", sample_count: 1 }];
+      if (path.endsWith("/suites"))
+        items = [
+          {
+            id: "coding",
+            slug: "coding",
+            name: "Coding",
+            definition: {
+              scorer: "coding",
+              status: "requires_additional_configuration",
+            },
+          },
+        ];
+      return new Response(JSON.stringify({ items }));
+    }),
+  );
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MemoryRouter>
+        <Wizard />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await userEvent.click(await screen.findByRole("checkbox"));
+  await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await userEvent.selectOptions(screen.getByLabelText("Dataset version"), "dv");
+  await expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+  expect(screen.getByText(/This suite is not ready/)).toBeVisible();
+  vi.unstubAllGlobals();
+});

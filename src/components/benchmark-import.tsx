@@ -4,7 +4,12 @@ import { Link } from "react-router-dom";
 import { Download, ExternalLink } from "lucide-react";
 import type { BenchmarkImport } from "../services/contracts";
 import { post } from "../services/api";
-import type { Dataset, DatasetVersion, Items } from "../services/types";
+import type {
+  Dataset,
+  DatasetVersion,
+  Items,
+  EvaluationFramework,
+} from "../services/types";
 import { Panel, Remote, Badge, ErrorBox, Empty } from "./shared";
 import { Button } from "./ui/button";
 import { useCanWrite } from "./sections";
@@ -22,6 +27,10 @@ export interface BenchmarkProtocol {
   repository_url: string;
   default_revision: string;
   description: string;
+  kind?: "reference_answer" | "python_test_harness";
+  expected_sample_count?: number;
+  comparison_note?: string;
+  framework?: EvaluationFramework;
 }
 export interface BenchmarkImportResult {
   dataset: Dataset;
@@ -170,16 +179,33 @@ export function BenchmarkImports() {
                   </div>
                   <p>{protocol.description}</p>
                   <div className="benchmark-facts">
+                    <span>
+                      {protocol.kind === "python_test_harness"
+                        ? "Python test harness"
+                        : protocol.kind === "reference_answer"
+                          ? "Reference-answer evaluation"
+                          : "Evaluation protocol"}
+                    </span>
                     <span>{protocol.shots}-shot protocol</span>
+                    {typeof protocol.expected_sample_count === "number" &&
+                      Number.isSafeInteger(protocol.expected_sample_count) &&
+                      protocol.expected_sample_count >= 0 && (
+                        <span>
+                          {protocol.expected_sample_count.toLocaleString()}{" "}
+                          expected source tasks
+                        </span>
+                      )}
                     <span>Split: {protocol.split}</span>
                     <span>Protocol v{protocol.protocol_version}</span>
                     <span>License: {protocol.license}</span>
                     <span>Suite: {protocol.suite}</span>
                   </div>
-                  {protocol.shots === 0 && (
+                  {(protocol.comparison_note || protocol.shots === 0) && (
                     <div className="notice">
-                      This is a zero-shot protocol. Its results are not directly
-                      comparable with five-shot benchmark or harness scores.
+                      {protocol.comparison_note ||
+                        (protocol.kind === "python_test_harness"
+                          ? "This source-generation protocol must be compared only with matching prompt and generation settings."
+                          : "Compare results only with the same shot count, prompt, generation settings and protocol variant.")}
                     </div>
                   )}
                   <div className="actions">

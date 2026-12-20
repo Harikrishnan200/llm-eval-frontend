@@ -13,6 +13,9 @@ const protocol = {
     "https://github.com/openai/grade-school-math/blob/master/LICENSE",
   repository_url: "https://github.com/openai/grade-school-math",
   default_revision: "master",
+  kind: "reference_answer",
+  comparison_note:
+    "This is a zero-shot protocol. Its results are not directly comparable with five-shot benchmark or harness scores.",
   description: "Official GSM8K test data with a native zero-shot protocol.",
 };
 async function setup(page: Page, role: string) {

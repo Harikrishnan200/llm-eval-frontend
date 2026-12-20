@@ -22,6 +22,7 @@ import {
 } from "../components/shared";
 import { Button } from "../components/ui/button";
 import { Form } from "../components/form";
+import { PythonBenchmarkPreview } from "../components/python-benchmark-preview";
 import { FunctionTestPreview } from "../components/function-test-preview";
 import { Heading, created, useCanWrite } from "../components/sections";
 export function DatasetDetail() {
@@ -145,7 +146,14 @@ export function DatasetDetail() {
               path={`/datasets/${id}/samples${version ? "?version_id=" + version : ""}`}
             >
               {(s) =>
-                d.category === "coding" ? (
+                d.category === "coding" ||
+                (d.source === "benchmark" &&
+                  s.items.some(
+                    (sample) =>
+                      typeof sample.content.metadata?.benchmark_protocol ===
+                        "string" &&
+                      typeof sample.content.metadata?.test_harness === "string",
+                  )) ? (
                   s.items.length ? (
                     <div className="function-test-cases">
                       {s.items.map((sample) => (
@@ -155,9 +163,15 @@ export function DatasetDetail() {
                         >
                           <h3>{sample.sample_id}</h3>
                           <p className="sample-text">{sample.content.input}</p>
-                          <FunctionTestPreview
-                            metadata={sample.content.metadata}
-                          />
+                          {d.category === "coding" ? (
+                            <FunctionTestPreview
+                              metadata={sample.content.metadata}
+                            />
+                          ) : (
+                            <PythonBenchmarkPreview
+                              metadata={sample.content.metadata}
+                            />
+                          )}
                         </section>
                       ))}
                     </div>

@@ -187,3 +187,9 @@ export interface SettingsResponse {
   hf_token_configured: boolean;
   preferences: Preferences;
 }
+
+export interface EvaluationFramework {
+  name: string;
+  version?: string;
+  variant?: string;
+}

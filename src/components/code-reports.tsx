@@ -1,4 +1,8 @@
-import type { Page, Json as JsonValue } from "../services/types";
+import type {
+  Page,
+  Json as JsonValue,
+  EvaluationFramework,
+} from "../services/types";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Panel, Remote, Badge, Empty, Table, Json, date } from "./shared";
@@ -18,6 +22,9 @@ export interface CodeExecution {
   created_at: string;
   started_at: string | null;
   report: {
+    kind?: "python_test_harness" | "reference_answer";
+    benchmark_protocol?: string;
+    framework?: EvaluationFramework;
     scores?: Record<string, number>;
     cases?: CodeCase[];
     baseline_cases?: CodeCase[];
@@ -27,18 +34,31 @@ export interface CodeExecution {
     profile?: JsonValue;
   } | null;
 }
-function Cases({ rows, title }: { rows: CodeCase[]; title: string }) {
+function Cases({
+  rows,
+  title,
+  harness = false,
+}: {
+  rows: CodeCase[];
+  title: string;
+  harness?: boolean;
+}) {
   return (
     <section>
       <h3>{title}</h3>
       <p>
         {rows.filter((item) => item.passed).length} passed / {rows.length}{" "}
-        checked
+        {harness
+          ? `${rows.length === 1 ? "task harness" : "task harnesses"} checked`
+          : "checked"}
       </p>
       <Table
         rows={rows.map((item, index) => ({ ...item, id: String(index) }))}
         columns={[
-          { label: "Case", render: (item) => item.case_index + 1 },
+          {
+            label: harness ? "Task outcome" : "Case",
+            render: (item) => item.case_index + 1,
+          },
           { label: "Purpose", render: (item) => item.kind },
           {
             label: "Result",
@@ -70,9 +90,9 @@ export function CodeReports({ id }: { id: string }) {
       description="Kaggle model generation finishes before isolated CPU checks determine the final job status."
     >
       <div className="notice">
-        Experimental Python function checks compare generated return values with
-        your test cases in an isolated CPU worker. This is a custom function
-        evaluation, not a full coding benchmark reproduction.
+        Python source is generated on Kaggle and verified by an isolated CPU
+        worker. Results apply to the frozen dataset, protocol and generation
+        settings.
       </div>
       <Remote<Page<CodeExecution>>
         path={`/runs/${id}/code-executions?limit=100&offset=${offset}`}
@@ -93,6 +113,15 @@ export function CodeReports({ id }: { id: string }) {
                       Started {date(item.started_at)}
                     </small>
                   </p>
+                  {item.report?.kind === "python_test_harness" && (
+                    <div className="notice">
+                      Python benchmark protocol:{" "}
+                      {item.report.benchmark_protocol || "Not recorded"}. Each
+                      outcome represents a complete task harness, not individual
+                      assertions. Compare only matching prompt and protocol
+                      variants.
+                    </div>
+                  )}
                   {item.error && (
                     <div className="notice error">{item.error}</div>
                   )}
@@ -120,7 +149,15 @@ export function CodeReports({ id }: { id: string }) {
                     />
                   )}
                   {!!item.report?.cases?.length && (
-                    <Cases rows={item.report.cases} title="Final test cases" />
+                    <Cases
+                      rows={item.report.cases}
+                      harness={item.report.kind === "python_test_harness"}
+                      title={
+                        item.report.kind === "python_test_harness"
+                          ? "Task harness outcomes"
+                          : "Final test cases"
+                      }
+                    />
                   )}
                   {!item.report && (
                     <p>No verification report has been recorded yet.</p>

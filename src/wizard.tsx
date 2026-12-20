@@ -5,6 +5,7 @@ import type {
   DatasetVersion,
   Suite,
   EvaluationRun,
+  Items,
 } from "./services/types";
 import type { Preferences } from "./services/types";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import {
 } from "./components/shared";
 import { Button } from "./components/ui/button";
 import { Heading } from "./pages";
+import type { BenchmarkProtocol } from "./components/benchmark-import";
 import { useAuth } from "./services/auth";
 function WizardContent({ defaults }: { defaults: Preferences }) {
   const nav = useNavigate();
@@ -49,6 +51,10 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const suites = useQuery({
     queryKey: ["wizard-suites"],
     queryFn: () => api<Page<Suite>>("/suites"),
+  });
+  const protocols = useQuery({
+    queryKey: ["benchmark-protocols"],
+    queryFn: () => api<Items<BenchmarkProtocol>>("/benchmark-protocols"),
   });
   const versions = useQueries({
     queries: (models.data?.items || []).map((m) => ({
@@ -82,6 +88,16 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
     ),
   );
   const chosen = dataAvailable.find((v) => v.id === dataset);
+  const selectedProtocol = protocols.data?.items.find(
+    (item) =>
+      item.id === chosen?.dataset.details?.benchmark_protocol ||
+      (chosen?.dataset.source === "benchmark" && item.suite === suite),
+  );
+  const selectedSuite = suites.data?.items.find((item) => item.slug === suite);
+  const suiteReady =
+    !!selectedSuite?.definition.scorer &&
+    ["available", "experimental"].includes(selectedSuite.definition.status) &&
+    chosen?.dataset.category === suite;
   const body: import("./services/contracts").RunCreate = {
     name,
     model_version_ids: selected,
@@ -176,7 +192,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                     <div>
                       <strong>{v.model.name}</strong>
                       <small>
-                        {v.revision.slice(0, 12)} ? context{" "}
+                        {v.revision.slice(0, 12)} | context{" "}
                         {v.config.context_length}
                       </small>
                     </div>
@@ -204,7 +220,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   <option value="">Choose an immutable dataset version</option>
                   {dataAvailable.map((v) => (
                     <option value={v.id} key={v.id}>
-                      {v.dataset.name} ? {v.sample_count} samples ?{" "}
+                      {v.dataset.name} | {v.sample_count} samples |{" "}
                       {v.id.slice(0, 8)}
                     </option>
                   ))}
@@ -233,11 +249,29 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                         (!!chosen && chosen.dataset.category !== s.slug)
                       }
                     >
-                      {s.name} ? {s.definition.status}
+                      {s.name} | {s.definition.status}
                     </option>
                   ))}
                 </select>
               </label>
+              {selectedProtocol && (
+                <div className="notice">
+                  <div>
+                    <strong>{selectedProtocol.name}</strong>
+                    <p>
+                      Protocol {selectedProtocol.protocol_version} |{" "}
+                      {selectedProtocol.shots}-shot | Split{" "}
+                      {selectedProtocol.split}
+                      {selectedProtocol.kind === "python_test_harness"
+                        ? " | Python test harness"
+                        : ""}
+                    </p>
+                    {selectedProtocol.comparison_note && (
+                      <p>{selectedProtocol.comparison_note}</p>
+                    )}
+                  </div>
+                </div>
+              )}
               <label>
                 Maximum sample count
                 <input
@@ -253,8 +287,9 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                 />
               </label>
               <div className="notice">
-                Only implemented compatible suites can run. Named public
-                benchmarks may still require native protocol adapters.
+                {selectedSuite && !suiteReady
+                  ? "This suite is not ready for the selected dataset. Check its status and required worker configuration."
+                  : "Only implemented, compatible suites can run. Scores are tied to the selected immutable dataset and protocol."}
               </div>
             </div>
           ) : step === 2 ? (
@@ -355,7 +390,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   step === 0
                     ? !selected.length
                     : step === 1
-                      ? !dataset || !suite
+                      ? !dataset || !suiteReady
                       : !name ||
                         tokens >= context ||
                         timeout < 60 ||

@@ -78,9 +78,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Thirty unit/integration tests cover authentication, serialized refresh, expired-token
+Thirty-three unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Fifteen browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Sixteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -263,3 +263,20 @@ positional arguments, keyword arguments and expected return values for each case
 Zero and null expected returns are preserved. Malformed metadata is shown as
 unavailable rather than replaced with invented cases; other dataset previews retain
 their existing reference-answer tables.
+
+
+## Protocol-aware benchmark UI
+
+Benchmark cards accept optional protocol kind, expected source-task count and
+comparison notes from the backend catalog. Import controls preserve explicit
+license consent. Python benchmark samples can show their saved task ID, entry
+point, original prompt prefix and test harness as escaped, read-only source;
+canonical solutions are not rendered. Reports distinguish an entire task harness
+outcome from individual assertions or custom return-value cases.
+
+The evaluation wizard shows the selected native protocol's shot count, split,
+version and comparison note, and prevents continuing with a non-runnable suite.
+This frontend support does not enable or verify an additional benchmark or
+framework integration; availability and implementation status remain controlled
+by the backend registry. Tests use intercepted fixtures only. Agentic coding
+remains deferred.
