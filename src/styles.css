@@ -1233,3 +1233,22 @@ textarea::placeholder {
     grid-template-columns: 1fr;
   }
 }
+
+.framework-provenance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary-text);
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--subtle);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.framework-provenance code {
+  font-size: 11px;
+}

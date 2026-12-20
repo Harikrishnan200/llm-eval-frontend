@@ -8,6 +8,11 @@ const protocol = {
   protocol_version: "1.0",
   split: "test",
   shots: 0,
+  framework: {
+    name: "EvalPlus",
+    version: "0.3.1",
+    variant: "humaneval_base_assertions",
+  },
   kind: "python_test_harness",
   expected_sample_count: 164,
   comparison_note:
@@ -94,6 +99,7 @@ test("native Python protocol cards, official metadata and harness reports use ac
             report: {
               kind: "python_test_harness",
               benchmark_protocol: "humaneval_python",
+              framework: protocol.framework,
               scores: { score: 1, pass_at_1: 1 },
               cases: [
                 {
@@ -122,6 +128,15 @@ test("native Python protocol cards, official metadata and harness reports use ac
   await expect(
     card.getByText("Python test harness", { exact: true }),
   ).toBeVisible();
+  await expect(
+    card.getByLabel("Evaluation framework", { exact: true }),
+  ).toContainText("EvalPlus");
+  await expect(
+    card.getByLabel("Evaluation framework", { exact: true }),
+  ).toContainText("0.3.1");
+  await expect(
+    card.getByLabel("Evaluation framework", { exact: true }),
+  ).toContainText("humaneval_base_assertions");
   await expect(
     card.getByText("164 expected source tasks", { exact: true }),
   ).toBeVisible();
@@ -176,6 +191,11 @@ test("native Python protocol cards, official metadata and harness reports use ac
   await expect(
     page.getByRole("columnheader", { name: "Task outcome", exact: true }),
   ).toBeVisible();
+  await expect(
+    page
+      .locator(".code-report")
+      .getByLabel("Evaluation framework", { exact: true }),
+  ).toContainText("EvalPlus");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
     path: "test-results/native-python/report-mobile.png",

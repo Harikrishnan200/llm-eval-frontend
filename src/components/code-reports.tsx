@@ -4,6 +4,7 @@ import type {
   EvaluationFramework,
 } from "../services/types";
 import { useState } from "react";
+import { FrameworkProvenance } from "./framework-provenance";
 import { Button } from "./ui/button";
 import { Panel, Remote, Badge, Empty, Table, Json, date } from "./shared";
 export interface CodeCase {
@@ -113,6 +114,7 @@ export function CodeReports({ id }: { id: string }) {
                       Started {date(item.started_at)}
                     </small>
                   </p>
+                  <FrameworkProvenance framework={item.report?.framework} />
                   {item.report?.kind === "python_test_harness" && (
                     <div className="notice">
                       Python benchmark protocol:{" "}

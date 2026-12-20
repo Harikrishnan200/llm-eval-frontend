@@ -78,7 +78,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Thirty-three unit/integration tests cover authentication, serialized refresh, expired-token
+Thirty-five unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
 failure, plus query-safe resource pagination. Sixteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
@@ -280,3 +280,9 @@ This frontend support does not enable or verify an additional benchmark or
 framework integration; availability and implementation status remain controlled
 by the backend registry. Tests use intercepted fixtures only. Agentic coding
 remains deferred.
+
+
+Protocol cards and CPU reports display framework name, version and variant only
+when supplied by backend provenance. The UI does not infer a framework, install
+one, or enable a benchmark. Missing or malformed identity is omitted. Framework
+integration strategy and available protocols remain controlled by the backend.

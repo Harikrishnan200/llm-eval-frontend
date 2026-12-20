@@ -12,6 +12,7 @@ import type {
 } from "../services/types";
 import { Panel, Remote, Badge, ErrorBox, Empty } from "./shared";
 import { Button } from "./ui/button";
+import { FrameworkProvenance } from "./framework-provenance";
 import { useCanWrite } from "./sections";
 export interface BenchmarkProtocol {
   id: string;
@@ -178,6 +179,7 @@ export function BenchmarkImports() {
                     <Badge value={protocol.status} />
                   </div>
                   <p>{protocol.description}</p>
+                  <FrameworkProvenance framework={protocol.framework} />
                   <div className="benchmark-facts">
                     <span>
                       {protocol.kind === "python_test_harness"
