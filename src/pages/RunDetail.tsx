@@ -6,6 +6,7 @@ import type {
   Items,
   Json as JsonValue,
 } from "../services/types";
+import { CodeReports } from "../components/code-reports";
 import { PerformancePanel } from "../components/performance";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
@@ -68,7 +69,12 @@ export function RunDetail() {
             }
           />
           <div className="tabs">
-            {["Overview", ...Object.keys(paths), "Configuration"].map((x) => (
+            {[
+              "Overview",
+              ...Object.keys(paths),
+              "CPU code verification",
+              "Configuration",
+            ].map((x) => (
               <button
                 className={tab === x ? "active" : ""}
                 onClick={() => setTab(x)}
@@ -128,6 +134,8 @@ export function RunDetail() {
                 </p>
               </Panel>
             </div>
+          ) : tab === "CPU code verification" ? (
+            <CodeReports id={id!} />
           ) : tab === "Hardware performance" ? (
             <PerformancePanel id={id!} />
           ) : tab === "Configuration" ? (

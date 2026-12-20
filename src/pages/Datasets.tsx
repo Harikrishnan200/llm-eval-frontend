@@ -12,6 +12,7 @@ import {
   useCanWrite,
   datasetFields,
 } from "../components/sections";
+import { CodeTaskBuilder } from "../components/code-task-builder";
 import { BenchmarkImports } from "../components/benchmark-import";
 export function Datasets() {
   const [q, setQ] = useState("");
@@ -84,6 +85,7 @@ export function Datasets() {
           )
         }
       />
+      <CodeTaskBuilder />
       <BenchmarkImports />
       <Panel title="Dataset registry">
         <input

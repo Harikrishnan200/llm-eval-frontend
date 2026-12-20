@@ -78,9 +78,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Twenty-four unit/integration tests cover authentication, serialized refresh, expired-token
+Thirty-seven unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Twelve browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Fifteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -97,9 +97,9 @@ real routes in both light and dark modes with zero JavaScript runtime errors.
 
 ## Current limitations
 
-The backend remains in development. Safe sandboxed coding, vision attachments, judge
-models, native benchmark adapters and full regression UX
-are not yet available. Raw artifact/configuration inspectors are intentionally retained
+The backend remains in development. Vision attachments, judge models, broader native benchmark adapters and full
+regression UX are not yet available. Custom Python function and bounded repository
+agent verification use the isolated CPU worker and remain experimental. Raw artifact/configuration inspectors are intentionally retained
 for reproducibility. Some advanced dataset mappings and baseline selection still use
 the backend API. This UI is a working control-plane client, not a claim that every
 requested evaluation mode or integration is complete. No GPU evaluation is run by CI.
@@ -223,3 +223,29 @@ retry after a temporary restoration outage and pending logout recovery across
 reload. No evaluation or dataset writes were made. Ignored screenshots are under
 `test-results/live-session/`; its local helper is `.runtime/live-session-check.mjs`.
 All twelve mocked browser tests also pass against localhost:3000.
+
+
+## Custom Python code tasks
+
+Writers can create custom function or bounded repository-agent tasks on Datasets
+when their suites are advertised by the backend. The forms capture function entry
+points, positional/keyword argument JSON, expected return JSON and test purposes.
+Agent tasks require acceptance and regression cases, a dotted entry module, safe
+relative repository file paths and a limit of one to six tool steps. No task
+examples are silently saved. Dataset creation marks these tasks sensitive.
+
+Validation enforces at most 12 cases, finite JSON with limited nesting, at most
+20 files, 64 KiB per file and 128 KiB total repository content. After dataset
+creation, the creator keeps that dataset ID and freezes submitted task content.
+If saving the version loses acknowledgement, it reconciles recorded versions
+and offers an explicit retry of that same body within the existing dataset.
+The backend deduplicates identical content; the creator never blindly creates
+another dataset after an ambiguous response.
+
+Infrastructure and the task creator show CPU worker readiness. Run details has
+a CPU code verification tab with actual status, baseline/final cases, pass/fail
+counts, reasons, durations, score metrics and agent-step count. Model generation
+runs on Kaggle first; isolated CPU verification determines final code results.
+The agent scope is in-memory list/read/write/finish tools, without an interactive
+terminal or full SWE-bench equivalence. Test fixtures exercise these flows without
+creating actual datasets, evaluations or GPU jobs.

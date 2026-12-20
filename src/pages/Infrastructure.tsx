@@ -51,6 +51,19 @@ export function Infrastructure() {
                 <Badge
                   value={d.connection_verified ? "validated" : "unverified"}
                 />
+                <h3>Isolated CPU verification</h3>
+                <Badge
+                  value={
+                    d.code_executor?.ready
+                      ? "available"
+                      : "requires_additional_configuration"
+                  }
+                />
+                <p>
+                  {d.code_executor?.ready
+                    ? "The isolated CPU worker is ready for custom Python function and bounded repository-agent verification."
+                    : "The isolated CPU worker is not ready. Configure the execution worker before running code evaluation."}
+                </p>
                 <dl>
                   {Object.entries({
                     Provider: d.provider,

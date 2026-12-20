@@ -34,6 +34,13 @@ export function Suites() {
             </dd>
           </div>
           <div>
+            <dt>Requires additional configuration</dt>
+            <dd>
+              The evaluation path is implemented, but its execution worker is
+              not ready. Check the infrastructure page before running it.
+            </dd>
+          </div>
+          <div>
             <dt>Unsupported on current infrastructure</dt>
             <dd>
               The selected setup lacks a required execution capability. This

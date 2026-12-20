@@ -170,6 +170,7 @@ export interface QuotaResponse {
   } | null;
 }
 export interface InfrastructureResponse {
+  code_executor?: { ready: boolean; profile: Json | null };
   connection_verified: boolean;
   provider: string;
   accelerator_preference: string;

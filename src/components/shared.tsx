@@ -16,7 +16,7 @@ export const date = (value?: string | null) =>
 export function Badge({ value }: { value?: string }) {
   return (
     <span
-      className={`badge ${["completed", "validated", "available"].includes(value || "") ? "success" : ["failed", "unsupported"].includes(value || "") ? "danger" : ""}`}
+      className={`badge ${["completed", "validated", "available", "passed"].includes(value || "") ? "success" : ["failed", "unsupported"].includes(value || "") ? "danger" : ""}`}
     >
       {value?.replaceAll("_", " ") || "unavailable"}
     </span>
