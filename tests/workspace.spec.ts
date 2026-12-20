@@ -4,9 +4,11 @@ test("login and navigate empty workspace without starting jobs", async ({
 }) => {
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith("/auth/login"))
+    if (path.endsWith("/auth/session"))
+      return route.fulfill({ status: 401, json: { detail: "No session" } });
+    if (path.endsWith("/auth/session/login"))
       return route.fulfill({
-        json: { access_token: "test-access", refresh_token: "test-refresh" },
+        json: { access_token: "test-access" },
       });
     if (path.endsWith("/auth/me"))
       return route.fulfill({

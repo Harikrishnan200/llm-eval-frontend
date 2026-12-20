@@ -44,7 +44,9 @@ try {
     });
   }
   const login = page.waitForResponse(
-    (r) => r.url().endsWith("/auth/login") && r.request().method() === "POST",
+    (r) =>
+      r.url().endsWith("/auth/session/login") &&
+      r.request().method() === "POST",
   );
   await page.getByLabel("Email", { exact: true }).fill(env.INITIAL_ADMIN_EMAIL);
   await page
@@ -120,15 +122,11 @@ try {
       writes: "auth login/logout only",
     }),
   );
-  await page.request.post(origin + "/api/v1/auth/logout", {
-    headers,
-    data: { refresh_token: tokens.refresh_token },
-  });
 } finally {
-  if (tokens?.refresh_token)
+  if (tokens)
     await page.request
-      .post(origin + "/api/v1/auth/logout", {
-        data: { refresh_token: tokens.refresh_token },
+      .post(origin + "/api/v1/auth/session/logout", {
+        headers: { Origin: new URL(origin).origin },
       })
       .catch(() => {});
   await browser.close();

@@ -1,12 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api, setTokens, download } from "../services/api";
+import {
+  api,
+  setTokens,
+  download,
+  renewSession,
+  logout,
+} from "../services/api";
 afterEach(() => {
   setTokens(null);
   vi.unstubAllGlobals();
 });
 describe("API authentication", () => {
   it("attaches a bearer token without putting credentials in URLs", async () => {
-    setTokens({ access_token: "test-access", refresh_token: "test-refresh" });
+    setTokens({ access_token: "test-access" });
     const fetch = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ items: [] })));
@@ -18,17 +24,15 @@ describe("API authentication", () => {
     );
   });
   it("rotates refresh tokens once for concurrent expired requests", async () => {
-    setTokens({ access_token: "old", refresh_token: "refresh" });
+    setTokens({ access_token: "old" });
     let refreshes = 0;
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url, options) => {
-        if (String(url).endsWith("/auth/refresh")) {
+        if (String(url).endsWith("/auth/session")) {
           refreshes++;
           await new Promise((r) => setTimeout(r, 10));
-          return new Response(
-            JSON.stringify({ access_token: "new", refresh_token: "rotated" }),
-          );
+          return new Response(JSON.stringify({ access_token: "new" }));
         }
         return options.headers.get("Authorization") === "Bearer new"
           ? new Response(JSON.stringify({ items: [] }))
@@ -57,16 +61,14 @@ describe("API authentication", () => {
 });
 
 it("refreshes an expired token before downloading a private artifact", async () => {
-  setTokens({ access_token: "old", refresh_token: "refresh" });
+  setTokens({ access_token: "old" });
   const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url, options) => {
       calls.push(String(url));
-      if (String(url).endsWith("/auth/refresh"))
-        return new Response(
-          JSON.stringify({ access_token: "new", refresh_token: "rotated" }),
-        );
+      if (String(url).endsWith("/auth/session"))
+        return new Response(JSON.stringify({ access_token: "new" }));
       const headers = new Headers(options.headers);
       if (headers.get("Authorization") !== "Bearer new")
         return new Response("{}", { status: 401 });
@@ -87,8 +89,53 @@ it("refreshes an expired token before downloading a private artifact", async () 
     .spyOn(HTMLAnchorElement.prototype, "click")
     .mockImplementation(() => {});
   await download("/artifacts/test/download", "report.json");
-  expect(calls.filter((p) => p.endsWith("/auth/refresh"))).toHaveLength(1);
+  expect(calls.filter((p) => p.endsWith("/auth/session"))).toHaveLength(1);
   expect(calls.at(-1)).toBe("/api/v1/artifacts/test/download");
   expect(click).toHaveBeenCalled();
   click.mockRestore();
+});
+
+it("keeps access state after temporary cookie refresh failure", async () => {
+  setTokens({ access_token: "old" });
+  let healthy = false;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url, options) => {
+      if (String(url).endsWith("/auth/session"))
+        return healthy
+          ? new Response(JSON.stringify({ access_token: "new" }))
+          : new Response("{}", { status: 503 });
+      return options.headers.get("Authorization") === "Bearer new"
+        ? new Response("{}")
+        : new Response("{}", { status: 401 });
+    }),
+  );
+  await expect(api("/models")).rejects.toMatchObject({ status: 503 });
+  healthy = true;
+  await expect(api("/models")).resolves.toEqual({});
+});
+it("logout cannot be undone by a refresh already in flight", async () => {
+  setTokens({ access_token: "old" });
+  let release: () => void = () => {};
+  const started = new Promise<void>((resolve) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => {
+        if (String(url).endsWith("/auth/session")) {
+          resolve();
+          await new Promise<void>((done) => {
+            release = done;
+          });
+          return new Response(JSON.stringify({ access_token: "late" }));
+        }
+        return new Response(null, { status: 204 });
+      }),
+    );
+  });
+  const refresh = renewSession();
+  await started;
+  const ended = logout();
+  release();
+  await Promise.all([refresh, ended]);
+  await expect(renewSession()).rejects.toMatchObject({ status: 401 });
 });

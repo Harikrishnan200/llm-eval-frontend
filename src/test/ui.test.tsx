@@ -15,20 +15,28 @@ function wrapper(children: React.ReactNode) {
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter>
-        <AuthProvider>{children}</AuthProvider>
-      </MemoryRouter>
+      <MemoryRouter>{children}</MemoryRouter>
     </QueryClientProvider>,
   );
 }
 describe("Workspace UI", () => {
-  it("shows a usable login without workspace data", () => {
-    wrapper(<App />);
+  it("shows a usable login without workspace data", async () => {
+    setTokens(null);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("{}", { status: 401 })),
+    );
+    wrapper(
+      <AuthProvider>
+        <App />
+      </AuthProvider>,
+    );
     expect(
-      screen.getByRole("heading", { name: "Welcome to your workspace" }),
+      await screen.findByRole("heading", { name: "Welcome to your workspace" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");
     expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    vi.unstubAllGlobals();
   });
   it("renders request failure rather than fabricated records", async () => {
     vi.stubGlobal(

@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+test.beforeEach(async ({ context }) => {
+  await context.route("**/api/v1/auth/session", (route) =>
+    route.fulfill({ status: 401, json: { detail: "No session" } }),
+  );
+});
 
 test("appearance persists, follows the device and synchronizes across tabs", async ({
   page,
@@ -59,8 +64,10 @@ test("theme applies to the workspace, charts, forms and mobile navigation", asyn
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
-    const data = path.endsWith("/auth/login")
-      ? { access_token: "test-access", refresh_token: "test-refresh" }
+    if (path.endsWith("/auth/session"))
+      return route.fulfill({ status: 401, json: { detail: "No session" } });
+    const data = path.endsWith("/auth/session/login")
+      ? { access_token: "test-access" }
       : path.endsWith("/auth/me")
         ? { id: "test", email: "admin@example.test", role: "admin" }
         : path.endsWith("/analytics/overview")

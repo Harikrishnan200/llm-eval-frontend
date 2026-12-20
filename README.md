@@ -13,8 +13,9 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Sign in with your backend-provisioned account. Tokens are
-kept in memory, refresh calls are serialized, and reloading requires signing in again.
+Open http://127.0.0.1:5173. Sign in with your backend-provisioned account. Access tokens are
+kept in memory. A persistent HttpOnly refresh cookie restores the session on reload
+and preserves deep links without flashing the login form.
 No credentials are bundled, stored in browser localStorage, or placed in URLs.
 
 The development server binds to loopback and proxies /api to localhost:8000.
@@ -77,9 +78,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Twenty-one unit/integration tests cover authentication, serialized refresh, expired-token
+Twenty-three unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Nine browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Twelve browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -195,3 +196,22 @@ immutable source provenance and preserved MIT license text. Ignored evidence is
 under `test-results/live-benchmark/`; no evaluation run was started by this check.
 All nine browser tests passed against the Docker-served frontend. The live ranking
 export and both appearance modes were also rechecked after the mobile table fix.
+
+
+## Browser sessions
+
+Browser login, restoration and logout use `/auth/session/login`, `/auth/session`
+and `/auth/session/logout` with credentials included. The refresh cookie is
+HttpOnly and never enters JavaScript. Tokens and passwords are never written to
+localStorage or URLs. Bootstrap and expired-access renewal share a single request
+within a tab; Web Locks serialize cookie rotation across tabs when available,
+with a serialized queue as the tab-local fallback. Logout/account-change broadcasts
+contain no credentials, and changing identity clears cached workspace data.
+
+A temporary restoration failure offers a retry rather than discarding a valid
+session. An unconfirmed logout blocks restoration until server revocation is
+confirmed; the noncredential `llm-eval.logout-pending` flag preserves that intent
+across reloads when browser storage is available. The Nginx proxy preserves the
+browser's host and port and forwards its scheme for same-origin CSRF validation.
+Session browser tests cover deep-link reload, no login flash, refresh concurrency,
+cross-tab logout, temporary outages and pending logout recovery.

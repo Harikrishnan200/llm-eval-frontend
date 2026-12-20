@@ -25,6 +25,8 @@ async function setup(page: Page, role: string, initialPolicy: boolean) {
   const writes: { path: string; body: unknown }[] = [];
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/auth/session"))
+      return route.fulfill({ status: 401, json: { detail: "No session" } });
     const method = route.request().method();
     if (method === "POST")
       writes.push({ path, body: route.request().postDataJSON() });
@@ -35,8 +37,7 @@ async function setup(page: Page, role: string, initialPolicy: boolean) {
       offset: 0,
     });
     let data: unknown = paged([]);
-    if (path.endsWith("/auth/login"))
-      data = { access_token: "test", refresh_token: "test" };
+    if (path.endsWith("/auth/session/login")) data = { access_token: "test" };
     else if (path.endsWith("/auth/me"))
       data = { id: "user-1", role, email: "test@example.test" };
     else if (path.endsWith("/ranking-policies") && method === "POST") {
