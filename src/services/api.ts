@@ -110,14 +110,16 @@ async function sessionRequest(path: string, body?: unknown) {
 }
 export async function renewSession() {
   const current = epoch;
-  if (!allowed) throw new ApiError("Please sign in again.", 401);
+  if (!allowed || hasPendingLogout())
+    throw new ApiError("Please sign in again.", 401);
   if (renewal?.epoch === current) return renewal.promise;
   const promise = locked(async () => {
-    if (current !== epoch || !allowed)
+    if (current !== epoch || !allowed || hasPendingLogout())
       throw new ApiError("Session changed.", 401);
     try {
       const data = await sessionRequest("/auth/session");
-      if (current === epoch && allowed) accessToken = data.access_token;
+      if (current === epoch && allowed && !hasPendingLogout())
+        accessToken = data.access_token;
     } catch (error) {
       if (
         current === epoch &&
