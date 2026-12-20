@@ -159,6 +159,7 @@ async function authorizedFetch(
   const headers = new Headers(options.headers);
   if (!(options.body instanceof FormData))
     headers.set("Content-Type", "application/json");
+  const requestGeneration = epoch;
   const usedToken = accessToken;
   if (usedToken) headers.set("Authorization", `Bearer ${usedToken}`);
   let response = await fetch(base + path, {
@@ -166,6 +167,8 @@ async function authorizedFetch(
     headers,
     credentials: "include",
   });
+  if (requestGeneration !== epoch)
+    throw new ApiError("Session changed. Please retry this action.", 401);
   if (response.status === 401 && !path.startsWith("/auth/session")) {
     if (!accessToken || accessToken === usedToken) await renewSession();
     if (!accessToken) throw new ApiError("Please sign in again.", 401);

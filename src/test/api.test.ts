@@ -139,3 +139,25 @@ it("logout cannot be undone by a refresh already in flight", async () => {
   await Promise.all([refresh, ended]);
   await expect(renewSession()).rejects.toMatchObject({ status: 401 });
 });
+
+it("does not replay an old-account request with a newly signed-in token", async () => {
+  setTokens({ access_token: "account-a" });
+  let release: () => void = () => {};
+  const fetch = vi.fn(async () => {
+    await new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return new Response("{}", { status: 401 });
+  });
+  vi.stubGlobal("fetch", fetch);
+  const pending = api("/models", {
+    method: "POST",
+    body: JSON.stringify({ name: "Old account model" }),
+  });
+  setTokens({ access_token: "account-b" });
+  release();
+  await expect(pending).rejects.toMatchObject({
+    message: "Session changed. Please retry this action.",
+  });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
