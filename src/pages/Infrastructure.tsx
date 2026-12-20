@@ -61,7 +61,7 @@ export function Infrastructure() {
                 />
                 <p>
                   {d.code_executor?.ready
-                    ? "The isolated CPU worker is ready for custom Python function and bounded repository-agent verification."
+                    ? "The isolated CPU worker is ready for custom Python function verification."
                     : "The isolated CPU worker is not ready. Configure the execution worker before running code evaluation."}
                 </p>
                 <dl>

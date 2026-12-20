@@ -76,9 +76,19 @@ async function setup(page: Page, ambiguous = false) {
       };
     else if (path.endsWith("/code-executions"))
       data = {
+        limit: 100,
+        offset: Number(
+          new URL(route.request().url()).searchParams.get("offset") || 0,
+        ),
+        has_more:
+          new URL(route.request().url()).searchParams.get("offset") === "0",
         items: [
           {
-            id: "execution-1",
+            id:
+              new URL(route.request().url()).searchParams.get("offset") ===
+              "100"
+                ? "page-two-report"
+                : "execution-1",
             job_id: "job-1",
             sample_result_id: "sample-1",
             status: "completed",
@@ -176,42 +186,41 @@ test("function task reconciles a lost version-save response without duplicating 
     page.getByRole("link", { name: "View code task dataset", exact: true }),
   ).toHaveAttribute("href", "/datasets/code-dataset");
 });
-test("repository agent task captures bounded files and acceptance/regression cases", async ({
+test("ordinary task validation rejects malformed arguments and exposes no agent editor", async ({
   page,
 }) => {
   const writes = await setup(page);
+  await expect(
+    page.getByRole("button", { name: "Repository agent task", exact: true }),
+  ).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Repository agent task", exact: true })
+    .getByRole("button", { name: "Python function task", exact: true })
     .click();
   await fillTask(page);
-  await page.getByLabel("Entry module", { exact: true }).fill("app");
   await page
-    .getByRole("button", { name: "Add test case", exact: true })
+    .getByRole("textbox", { name: "Positional arguments JSON", exact: true })
+    .fill("{}");
+  await page
+    .getByRole("button", { name: "Save code task dataset", exact: true })
     .click();
+  await expect(page.getByRole("alert")).toHaveText(
+    /positional arguments must be a JSON array/,
+  );
+  expect(writes).toHaveLength(0);
   await page
-    .getByRole("textbox", { name: "Expected return JSON", exact: true })
-    .nth(1)
-    .fill("0");
-  await page
-    .getByRole("combobox", { name: "Test purpose", exact: true })
-    .nth(1)
-    .selectOption("regression");
-  await page
-    .getByRole("button", { name: "Add repository file", exact: true })
-    .click();
-  await page.getByLabel("Relative file path", { exact: true }).fill("app.py");
-  await page
-    .getByRole("textbox", { name: "File source", exact: true })
-    .fill("def add(a, b):\n    return a - b\n");
+    .getByRole("textbox", { name: "Positional arguments JSON", exact: true })
+    .fill("[1,2]");
   for (const theme of ["light", "dark"]) {
     await page
       .getByRole("combobox", { name: "Appearance", exact: true })
       .selectOption(theme);
     await page.screenshot({
-      path: `test-results/code-tasks/agent-${theme}.png`,
+      path: `test-results/code-tasks/function-${theme}.png`,
       fullPage: true,
     });
   }
+  await expect(page.getByLabel("Entry module", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("File source", { exact: true })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Save code task dataset", exact: true })
     .click();
@@ -221,11 +230,10 @@ test("repository agent task captures bounded files and acceptance/regression cas
   expect(writes[1].body).toMatchObject({
     samples: [
       {
-        category: "agentic_coding",
+        category: "coding",
         metadata: {
-          entry_module: "app",
-          max_agent_steps: 3,
-          test_cases: [{ kind: "acceptance" }, { kind: "regression" }],
+          entry_point: "add",
+          test_cases: [{ args: [1, 2], expected: 3 }],
         },
       },
     ],
@@ -249,7 +257,19 @@ test("CPU reports display real response scores and baseline/final case failures"
   await expect(
     page.getByText("1 passed / 2 checked", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Agent steps:", { exact: false })).toBeVisible();
+
+  await page.getByRole("button", { name: "Next reports", exact: true }).click();
+  await expect(page.getByText("Page 2", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Verification page-two", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Next reports", exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Previous reports", exact: true })
+    .click();
+  await expect(page.getByText("Page 1", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
     path: "test-results/code-tasks/reports-mobile.png",

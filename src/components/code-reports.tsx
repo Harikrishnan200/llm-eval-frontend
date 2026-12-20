@@ -1,4 +1,6 @@
-import type { Items, Json as JsonValue } from "../services/types";
+import type { Page, Json as JsonValue } from "../services/types";
+import { useState } from "react";
+import { Button } from "./ui/button";
 import { Panel, Remote, Badge, Empty, Table, Json, date } from "./shared";
 export interface CodeCase {
   case_index: number;
@@ -61,82 +63,98 @@ function Cases({ rows, title }: { rows: CodeCase[]; title: string }) {
   );
 }
 export function CodeReports({ id }: { id: string }) {
+  const [offset, setOffset] = useState(0);
   return (
     <Panel
       title="CPU code verification"
       description="Kaggle model generation finishes before isolated CPU checks determine the final job status."
     >
       <div className="notice">
-        Experimental Python function checks and bounded repository repair. Agent
-        tools are in-memory list/read/write/finish operations; no interactive
-        terminal or full SWE-bench equivalence is claimed.
+        Experimental Python function checks compare generated return values with
+        your test cases in an isolated CPU worker. This is a custom function
+        evaluation, not a full coding benchmark reproduction.
       </div>
-      <Remote<Items<CodeExecution>>
-        path={`/runs/${id}/code-executions`}
+      <Remote<Page<CodeExecution>>
+        path={`/runs/${id}/code-executions?limit=100&offset=${offset}`}
         refresh
       >
-        {(data) =>
-          data.items.length ? (
-            data.items.map((item) => (
-              <section key={item.id} className="code-report">
-                <div className="row">
-                  <h3>Verification {item.id.slice(0, 8)}</h3>
-                  <Badge value={item.status} />
-                </div>
-                <p>
-                  <small>
-                    Job {item.job_id} | Created {date(item.created_at)} |
-                    Started {date(item.started_at)}
-                  </small>
-                </p>
-                {item.error && <div className="notice error">{item.error}</div>}
-                {item.report?.reason && <p>{item.report.reason}</p>}
-                {item.report?.scores && (
-                  <dl>
-                    {Object.entries(item.report.scores).map(
-                      ([metric, value]) => (
-                        <div key={metric}>
-                          <dt>{metric.replaceAll("_", " ")}</dt>
-                          <dd>
-                            {Number.isFinite(value)
-                              ? `${(value * 100).toFixed(2)}%`
-                              : "Not available"}
-                          </dd>
-                        </div>
-                      ),
-                    )}
-                  </dl>
-                )}
-                {item.report?.agent_steps !== undefined && (
+        {(data) => (
+          <>
+            {data.items.length ? (
+              data.items.map((item) => (
+                <section key={item.id} className="code-report">
+                  <div className="row">
+                    <h3>Verification {item.id.slice(0, 8)}</h3>
+                    <Badge value={item.status} />
+                  </div>
                   <p>
-                    Agent steps: <strong>{item.report.agent_steps}</strong> |
-                    Finished: {item.report.agent_finished ? "Yes" : "No"}
+                    <small>
+                      Job {item.job_id} | Created {date(item.created_at)} |
+                      Started {date(item.started_at)}
+                    </small>
                   </p>
-                )}
-                {!!item.report?.baseline_cases?.length && (
-                  <Cases
-                    rows={item.report.baseline_cases}
-                    title="Baseline regression checks"
-                  />
-                )}
-                {!!item.report?.cases?.length && (
-                  <Cases rows={item.report.cases} title="Final test cases" />
-                )}
-                {!item.report && (
-                  <p>No verification report has been recorded yet.</p>
-                )}
-                {item.report?.profile && (
-                  <details>
-                    <summary>Execution profile</summary>
-                    <Json value={item.report.profile} />
-                  </details>
-                )}
-              </section>
-            ))
-          ) : (
-            <Empty message="No CPU code verification records for this run." />
-          )
-        }
+                  {item.error && (
+                    <div className="notice error">{item.error}</div>
+                  )}
+                  {item.report?.reason && <p>{item.report.reason}</p>}
+                  {item.report?.scores && (
+                    <dl>
+                      {Object.entries(item.report.scores).map(
+                        ([metric, value]) => (
+                          <div key={metric}>
+                            <dt>{metric.replaceAll("_", " ")}</dt>
+                            <dd>
+                              {Number.isFinite(value)
+                                ? `${(value * 100).toFixed(2)}%`
+                                : "Not available"}
+                            </dd>
+                          </div>
+                        ),
+                      )}
+                    </dl>
+                  )}
+                  {!!item.report?.baseline_cases?.length && (
+                    <Cases
+                      rows={item.report.baseline_cases}
+                      title="Baseline regression checks"
+                    />
+                  )}
+                  {!!item.report?.cases?.length && (
+                    <Cases rows={item.report.cases} title="Final test cases" />
+                  )}
+                  {!item.report && (
+                    <p>No verification report has been recorded yet.</p>
+                  )}
+                  {item.report?.profile && (
+                    <details>
+                      <summary>Execution profile</summary>
+                      <Json value={item.report.profile} />
+                    </details>
+                  )}
+                </section>
+              ))
+            ) : (
+              <Empty message="No CPU code verification records for this run." />
+            )}
+            <div className="pagination">
+              <Button
+                variant="outline"
+                disabled={offset === 0}
+                onClick={() => setOffset(Math.max(0, offset - 100))}
+              >
+                Previous reports
+              </Button>
+              <span>Page {Math.floor(offset / 100) + 1}</span>
+              <Button
+                variant="outline"
+                disabled={!data.has_more}
+                onClick={() => setOffset(offset + 100)}
+              >
+                Next reports
+              </Button>
+            </div>
+          </>
+        )}
       </Remote>
     </Panel>
   );

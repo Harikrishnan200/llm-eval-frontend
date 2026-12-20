@@ -21,20 +21,16 @@ import {
 import { Panel, Remote, ErrorBox } from "./shared";
 import { Button } from "./ui/button";
 import { useCanWrite } from "./sections";
-const initial = (agent: boolean): CodeTaskDraft => ({
+const initial = (): CodeTaskDraft => ({
   name: "",
   sampleId: "",
   instruction: "",
   entryPoint: "",
-  agent,
-  entryModule: "",
-  maxSteps: 3,
   cases: [{ args: "[]", kwargs: "{}", expected: "", kind: "acceptance" }],
-  files: [],
 });
-function TaskForm({ agent }: { agent: boolean }) {
+function TaskForm() {
   const cache = useQueryClient();
-  const [draft, setDraft] = useState(() => initial(agent));
+  const [draft, setDraft] = useState(initial);
   const [dataset, setDataset] = useState<Dataset | null>(null);
   const [version, setVersion] = useState<DatasetVersion | null>(null);
   const [frozen, setFrozen] = useState<ReturnType<
@@ -45,6 +41,7 @@ function TaskForm({ agent }: { agent: boolean }) {
   const [error, setError] = useState<Error | null>(null);
   const locked = busy || !!frozen;
   function update(patch: Partial<CodeTaskDraft>) {
+    setError(null);
     setDraft((current) => ({ ...current, ...patch }));
   }
   async function reconcile(
@@ -167,10 +164,8 @@ function TaskForm({ agent }: { agent: boolean }) {
       }}
     >
       <div className="notice">
-        Experimental Python {agent ? "repository-agent" : "function"} tasks.{" "}
-        {agent
-          ? "The agent uses bounded in-memory list/read/write/finish tools. This is not an interactive terminal or a full SWE-bench evaluation."
-          : "The model generates a function; an isolated CPU worker checks its return values against your test cases."}{" "}
+        Experimental Python function tasks. The model generates a function; an
+        isolated CPU worker checks its return values against your test cases.
         Inference runs on Kaggle before CPU verification.
       </div>
       <fieldset className="code-task-fields" disabled={locked}>
@@ -210,34 +205,7 @@ function TaskForm({ agent }: { agent: boolean }) {
             onChange={(event) => update({ entryPoint: event.target.value })}
           />
         </label>
-        {agent && (
-          <>
-            <label>
-              Entry module
-              <input
-                required
-                placeholder="package.module"
-                value={draft.entryModule}
-                onChange={(event) =>
-                  update({ entryModule: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              Maximum agent steps
-              <input
-                required
-                type="number"
-                min={1}
-                max={6}
-                value={draft.maxSteps}
-                onChange={(event) =>
-                  update({ maxSteps: event.target.valueAsNumber })
-                }
-              />
-            </label>
-          </>
-        )}
+
         <h3>Test cases</h3>
         <p>
           Arguments and expected return values use JSON. Use an array for
@@ -348,75 +316,6 @@ function TaskForm({ agent }: { agent: boolean }) {
           <Plus size={14} />
           Add test case
         </Button>
-        {agent && (
-          <>
-            <h3>Repository files</h3>
-            <p>
-              Up to 20 files, 64 KiB per file and 128 KiB total. Supported: .py,
-              .md, .txt, .json, .toml, .cfg and .ini. Use relative paths without
-              hidden directories.
-            </p>
-            {draft.files.map((file, index) => (
-              <fieldset key={index} className="ranking-component">
-                <legend>File {index + 1}</legend>
-                <label>
-                  Relative file path
-                  <input
-                    required
-                    placeholder="package/module.py"
-                    value={file.path}
-                    onChange={(event) =>
-                      update({
-                        files: draft.files.map((row, i) =>
-                          i === index
-                            ? { ...row, path: event.target.value }
-                            : row,
-                        ),
-                      })
-                    }
-                  />
-                </label>
-                <label>
-                  File source
-                  <textarea
-                    rows={8}
-                    value={file.source}
-                    spellCheck={false}
-                    onChange={(event) =>
-                      update({
-                        files: draft.files.map((row, i) =>
-                          i === index
-                            ? { ...row, source: event.target.value }
-                            : row,
-                        ),
-                      })
-                    }
-                  />
-                </label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() =>
-                    update({ files: draft.files.filter((_, i) => i !== index) })
-                  }
-                >
-                  Remove file {index + 1}
-                </Button>
-              </fieldset>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={draft.files.length >= 20}
-              onClick={() =>
-                update({ files: [...draft.files, { path: "", source: "" }] })
-              }
-            >
-              <Plus size={14} />
-              Add repository file
-            </Button>
-          </>
-        )}
       </fieldset>
       {dataset && (
         <p>
@@ -443,13 +342,13 @@ export function CodeTaskBuilder() {
   return (
     <Remote<Page<Suite>> path="/suites">
       {(data) => {
-        const suites = data.items.filter((item) =>
-          ["coding", "agentic_coding"].includes(item.definition.scorer || ""),
+        const suites = data.items.filter(
+          (item) => item.definition.scorer === "coding",
         );
         return suites.length ? (
           <Panel
             title="Custom code tasks"
-            description="Create return-value tests for Python functions or bounded repository repair tasks."
+            description="Create return-value tests for ordinary Python functions."
           >
             <Remote<InfrastructureResponse> path="/infrastructure/status">
               {(status) => (
@@ -467,21 +366,11 @@ export function CodeTaskBuilder() {
                   variant={mode === suite.slug ? "default" : "outline"}
                   onClick={() => setMode(suite.slug)}
                 >
-                  {suite.definition.scorer === "agentic_coding"
-                    ? "Repository agent task"
-                    : "Python function task"}
+                  Python function task
                 </Button>
               ))}
             </div>
-            {mode && (
-              <TaskForm
-                key={mode}
-                agent={
-                  suites.find((suite) => suite.slug === mode)?.definition
-                    .scorer === "agentic_coding"
-                }
-              />
-            )}
+            {mode && <TaskForm key={mode} />}
           </Panel>
         ) : null;
       }}

@@ -135,7 +135,7 @@ export function RunDetail() {
               </Panel>
             </div>
           ) : tab === "CPU code verification" ? (
-            <CodeReports id={id!} />
+            <CodeReports key={id} id={id!} />
           ) : tab === "Hardware performance" ? (
             <PerformancePanel id={id!} />
           ) : tab === "Configuration" ? (

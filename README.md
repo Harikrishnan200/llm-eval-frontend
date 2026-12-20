@@ -53,7 +53,7 @@ of the whole Kaggle environment. Missing measurements remain unavailable; zero r
 a real value. Tiny sample sets do not imply reliable tail percentiles. Quality gates
 with no thresholds display that no policy was configured.
 
-Unimplemented coding/agentic/vision modes and native benchmarks are
+Deferred agentic and unimplemented vision modes and broader native benchmarks are
 labeled from backend status. No application fixtures, invented scores or synthetic
 hardware traces are used. Empty/error/loading states are explicit.
 
@@ -78,7 +78,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Thirty-seven unit/integration tests cover authentication, serialized refresh, expired-token
+Twenty-eight unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
 failure, plus query-safe resource pagination. Fifteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
@@ -98,8 +98,8 @@ real routes in both light and dark modes with zero JavaScript runtime errors.
 ## Current limitations
 
 The backend remains in development. Vision attachments, judge models, broader native benchmark adapters and full
-regression UX are not yet available. Custom Python function and bounded repository
-agent verification use the isolated CPU worker and remain experimental. Raw artifact/configuration inspectors are intentionally retained
+regression UX are not yet available. Custom Python function verification uses the isolated CPU worker and remains
+experimental. Agentic coding is deferred. Raw artifact/configuration inspectors are intentionally retained
 for reproducibility. Some advanced dataset mappings and baseline selection still use
 the backend API. This UI is a working control-plane client, not a claim that every
 requested evaluation mode or integration is complete. No GPU evaluation is run by CI.
@@ -225,27 +225,24 @@ reload. No evaluation or dataset writes were made. Ignored screenshots are under
 All twelve mocked browser tests also pass against localhost:3000.
 
 
-## Custom Python code tasks
+## Custom Python function tasks
 
-Writers can create custom function or bounded repository-agent tasks on Datasets
-when their suites are advertised by the backend. The forms capture function entry
-points, positional/keyword argument JSON, expected return JSON and test purposes.
-Agent tasks require acceptance and regression cases, a dotted entry module, safe
-relative repository file paths and a limit of one to six tool steps. No task
-examples are silently saved. Dataset creation marks these tasks sensitive.
+Writers can create ordinary Python function tasks on Datasets when the coding
+suite is advertised by the backend. The form captures a function entry point,
+positional/keyword argument JSON, expected return JSON and test purposes. Dataset
+creation marks these tasks sensitive. Agentic coding is deferred; the creator
+provides no agent mode, repository editor or agent metadata.
 
-Validation enforces at most 12 cases, finite JSON with limited nesting, at most
-20 files, 64 KiB per file and 128 KiB total repository content. After dataset
-creation, the creator keeps that dataset ID and freezes submitted task content.
-If saving the version loses acknowledgement, it reconciles recorded versions
-and offers an explicit retry of that same body within the existing dataset.
-The backend deduplicates identical content; the creator never blindly creates
-another dataset after an ambiguous response.
+Validation enforces at most 12 test cases and finite JSON with nesting limited
+to eight levels. After dataset creation, the creator keeps that dataset ID and
+freezes submitted task content. If saving the version loses acknowledgement,
+it reconciles recorded versions and offers an explicit retry of the same body
+within the existing dataset. Identical content is deduplicated by the backend.
 
 Infrastructure and the task creator show CPU worker readiness. Run details has
-a CPU code verification tab with actual status, baseline/final cases, pass/fail
-counts, reasons, durations, score metrics and agent-step count. Model generation
-runs on Kaggle first; isolated CPU verification determines final code results.
-The agent scope is in-memory list/read/write/finish tools, without an interactive
-terminal or full SWE-bench equivalence. Test fixtures exercise these flows without
-creating actual datasets, evaluations or GPU jobs.
+a paginated CPU verification tab with actual status, pass/fail case counts,
+reasons, durations and score metrics. Model generation runs on Kaggle first;
+isolated CPU verification determines final function-test results. Historical
+baseline fields remain readable without enabling agentic evaluation. Browser
+tests cover ordinary function creation, lost-response reconciliation, argument
+validation and report pagination without creating real datasets or GPU jobs.
