@@ -23,6 +23,8 @@ import {
 import { Button } from "../components/ui/button";
 import { Form } from "../components/form";
 import { PythonBenchmarkPreview } from "../components/python-benchmark-preview";
+import { FrameworkImportProgress } from "../components/framework-import";
+import { frameworkImportState } from "../services/frameworks";
 import { FunctionTestPreview } from "../components/function-test-preview";
 import { Heading, created, useCanWrite } from "../components/sections";
 export function DatasetDetail() {
@@ -82,6 +84,11 @@ export function DatasetDetail() {
               )
             }
           />
+          {frameworkImportState(d) && (
+            <Panel title="Framework dataset import">
+              <FrameworkImportProgress dataset={d} />
+            </Panel>
+          )}
           <div className="notice">
             Uploads support normalized JSON, JSONL, CSV and ZIP. Image/PDF
             attachments and coding repositories are not yet supported.

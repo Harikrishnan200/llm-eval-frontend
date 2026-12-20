@@ -165,8 +165,8 @@ export function BenchmarkImports() {
   const [selected, setSelected] = useState("");
   return (
     <Panel
-      title="Native benchmark datasets"
-      description="Import a supported, versioned protocol directly from its official source."
+      title="Legacy protocol datasets"
+      description="Historical protocol imports are separate from framework-backed benchmark coverage."
     >
       <Remote<Items<BenchmarkProtocol>> path="/benchmark-protocols">
         {(data) =>

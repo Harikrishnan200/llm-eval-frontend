@@ -22,6 +22,7 @@ import {
 } from "./components/shared";
 import { Button } from "./components/ui/button";
 import { Heading } from "./pages";
+import { originLabel, type FrameworkBenchmark } from "./services/frameworks";
 import type { BenchmarkProtocol } from "./components/benchmark-import";
 import { useAuth } from "./services/auth";
 function WizardContent({ defaults }: { defaults: Preferences }) {
@@ -29,7 +30,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [dataset, setDataset] = useState("");
-  const [suite, setSuite] = useState("");
+  const [suiteChoice, setSuite] = useState("");
   const [name, setName] = useState("");
   const [samples, setSamples] = useState(defaults.default_sample_limit);
   const [timeout, setTimeout] = useState(defaults.default_timeout_seconds);
@@ -55,6 +56,10 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const protocols = useQuery({
     queryKey: ["benchmark-protocols"],
     queryFn: () => api<Items<BenchmarkProtocol>>("/benchmark-protocols"),
+  });
+  const frameworkBindings = useQuery({
+    queryKey: ["/framework-benchmarks"],
+    queryFn: () => api<Items<FrameworkBenchmark>>("/framework-benchmarks"),
   });
   const versions = useQueries({
     queries: (models.data?.items || []).map((m) => ({
@@ -88,6 +93,41 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
     ),
   );
   const chosen = dataAvailable.find((v) => v.id === dataset);
+  function compatible(candidate: Suite) {
+    const binding = frameworkBindings.data?.items.find(
+      (item) => item.suite === candidate.slug,
+    );
+    return (
+      chosen?.dataset.category === (binding?.dataset_category || candidate.slug)
+    );
+  }
+  function runnable(candidate: Suite) {
+    return (
+      !!candidate.definition.scorer &&
+      ["available", "experimental"].includes(candidate.definition.status) &&
+      compatible(candidate)
+    );
+  }
+  const preferred =
+    (suites.data?.items || []).find(
+      (candidate) =>
+        candidate.definition.implementation_origin === "framework" &&
+        runnable(candidate) &&
+        frameworkBindings.data?.items.some(
+          (binding) =>
+            binding.suite === candidate.slug && binding.framework === "inspect",
+        ),
+    ) ||
+    (suites.data?.items || []).find(
+      (candidate) =>
+        candidate.definition.implementation_origin === "framework" &&
+        runnable(candidate),
+    );
+  const suite =
+    suiteChoice || preferred?.slug || chosen?.dataset.category || "";
+  const selectedBinding = frameworkBindings.data?.items.find(
+    (item) => item.suite === suite,
+  );
   const selectedProtocol = protocols.data?.items.find(
     (item) =>
       item.id === chosen?.dataset.details?.benchmark_protocol ||
@@ -97,7 +137,8 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const suiteReady =
     !!selectedSuite?.definition.scorer &&
     ["available", "experimental"].includes(selectedSuite.definition.status) &&
-    chosen?.dataset.category === suite;
+    !!selectedSuite &&
+    compatible(selectedSuite);
   const body: import("./services/contracts").RunCreate = {
     name,
     model_version_ids: selected,
@@ -213,7 +254,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                       (v) => v.id === e.target.value,
                     );
                     setDataset(e.target.value);
-                    setSuite(v?.dataset.category || "");
+                    setSuite("");
                     change();
                   }}
                 >
@@ -246,14 +287,41 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                         !["available", "experimental"].includes(
                           s.definition.status,
                         ) ||
-                        (!!chosen && chosen.dataset.category !== s.slug)
+                        (!!chosen && !compatible(s))
                       }
                     >
                       {s.name} | {s.definition.status}
+                      {originLabel(s.definition.implementation_origin)
+                        ? ` | ${originLabel(s.definition.implementation_origin)}`
+                        : ""}
                     </option>
                   ))}
                 </select>
               </label>
+              {frameworkBindings.error && (
+                <ErrorBox
+                  error={frameworkBindings.error}
+                  retry={() => frameworkBindings.refetch()}
+                />
+              )}
+              {selectedBinding && (
+                <div className="notice">
+                  <div>
+                    <strong>{selectedBinding.name}</strong>
+                    <p>
+                      {selectedBinding.dataset_kind === "custom"
+                        ? "Custom dataset task scoring"
+                        : "Official public framework benchmark"}{" "}
+                      | Framework: {selectedBinding.framework} |{" "}
+                      {selectedBinding.kaggle_compatibility.replaceAll(
+                        "_",
+                        " ",
+                      )}
+                    </p>
+                    <p>{selectedBinding.description}</p>
+                  </div>
+                </div>
+              )}
               {selectedProtocol && (
                 <div className="notice">
                   <div>

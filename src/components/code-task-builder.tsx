@@ -359,6 +359,16 @@ export function CodeTaskBuilder() {
                 </p>
               )}
             </Remote>
+            {suites.some(
+              (suite) =>
+                suite.definition.implementation_origin === "legacy_custom",
+            ) && (
+              <p className="notice">
+                Legacy custom Python function checks remain available. Framework
+                benchmark coverage is listed in the evaluation framework
+                catalog.
+              </p>
+            )}
             <div className="actions">
               {suites.map((suite) => (
                 <Button

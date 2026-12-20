@@ -1,6 +1,8 @@
 import type { Suite, Page, Items } from "../services/types";
 
 import { Panel, Remote, Badge, Json, Table } from "../components/shared";
+import { FrameworkCatalog } from "../components/framework-catalog";
+import { originLabel } from "../services/frameworks";
 import { Heading } from "../components/sections";
 interface BenchmarkEntry {
   name: string;
@@ -16,6 +18,7 @@ export function Suites() {
         title="Evaluation suites"
         description="Explore capability coverage, scorer definitions and implementation status."
       />
+      <FrameworkCatalog />
       <Panel title="What the statuses mean">
         <dl>
           <div>
@@ -63,6 +66,13 @@ export function Suites() {
                 description={r.definition.description}
                 action={<Badge value={r.definition.status} />}
               >
+                {originLabel(r.definition.implementation_origin) && (
+                  <p>
+                    <strong>
+                      {originLabel(r.definition.implementation_origin)}
+                    </strong>
+                  </p>
+                )}
                 <p>{r.definition.capabilities?.join(" | ")}</p>
                 <p>Scorer: {r.definition.scorer || "Not available"}</p>
                 <details>
@@ -75,8 +85,8 @@ export function Suites() {
         )}
       </Remote>
       <Panel
-        title="Benchmark support matrix"
-        description="Listing does not imply an implemented native benchmark protocol."
+        title="Legacy benchmark support matrix"
+        description="Historical custom protocol coverage is separate from the framework registry above."
       >
         <Remote<Items<BenchmarkEntry>> path="/benchmarks">
           {(d) => (

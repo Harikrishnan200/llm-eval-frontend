@@ -59,7 +59,7 @@ async function setup(page: Page, role: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
     page.getByRole("heading", {
-      name: "Native benchmark datasets",
+      name: "Legacy protocol datasets",
       exact: true,
     }),
   ).toBeVisible();

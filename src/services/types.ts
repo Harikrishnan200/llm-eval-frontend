@@ -64,6 +64,8 @@ export interface SampleResult extends Entity {
   };
 }
 export interface SuiteDefinition {
+  implementation_origin?:
+    "framework" | "legacy_custom" | "resource_measurement" | "not_implemented";
   metrics?: {
     name: string;
     unit: string;

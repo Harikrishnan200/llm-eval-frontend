@@ -78,9 +78,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Thirty-five unit/integration tests cover authentication, serialized refresh, expired-token
+Thirty-eight unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Sixteen browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Eighteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -286,3 +286,27 @@ Protocol cards and CPU reports display framework name, version and variant only
 when supplied by backend provenance. The UI does not infer a framework, install
 one, or enable a benchmark. Missing or malformed identity is omitted. Framework
 integration strategy and available protocols remain controlled by the backend.
+
+
+## Framework-first catalog and dataset imports
+
+Evaluation suites shows the central framework catalog with pinned packages,
+roles, mapped categories and reported Kaggle verification. Separate benchmark
+bindings identify custom dataset scoring and official public tasks. Legacy custom
+scorers and protocol imports retain explicit legacy labels. Agentic coding remains
+deferred; mapped framework categories alone do not imply implemented coverage.
+
+Datasets provides official framework imports with explicit linked license consent.
+An import queues CPU dataset loading, without inference. A stable Idempotency-Key
+is retained across an unconfirmed submission; its body is frozen until the same
+submission is acknowledged. Progress polls queued/processing/completed/failed state
+and displays the saved immutable version and sample count. Dataset details also
+shows importer progress and safe error messages.
+
+The wizard maps framework suites to their advertised dataset categories and
+prefers eligible, runnable Inspect tasks. An Inspect custom reference task can
+reuse a reasoning dataset without being labeled as a public benchmark. Official
+Inspect task data uses its separate framework binding and verification state.
+A live UI import of the official Inspect GSM8K task completed with 1,319 samples;
+ignored evidence is under `test-results/live-framework-import/`. No evaluation
+run or GPU job was submitted by the frontend verification agent.

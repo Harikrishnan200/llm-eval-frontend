@@ -189,9 +189,14 @@ export async function api<T = unknown>(
 ): Promise<T> {
   return decode(await authorizedFetch(path, options));
 }
-export const post = <T = unknown>(path: string, body?: unknown) =>
+export const post = <T = unknown>(
+  path: string,
+  body?: unknown,
+  headers?: HeadersInit,
+) =>
   api<T>(path, {
     method: "POST",
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 export async function logout() {

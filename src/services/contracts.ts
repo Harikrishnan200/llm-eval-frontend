@@ -35,6 +35,11 @@ export type EvaluationSelection = {
   dataset_version_id: string;
   sample_limit?: number;
 };
+export type FrameworkImport = {
+  name: string;
+  benchmark_id: string;
+  license_accepted?: boolean;
+};
 export type Generation = {
   temperature?: number;
   top_p?: number;

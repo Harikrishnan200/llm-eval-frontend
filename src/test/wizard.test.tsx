@@ -145,3 +145,103 @@ it("does not continue with an automatically selected offline coding suite", asyn
   expect(screen.getByText(/This suite is not ready/)).toBeVisible();
   vi.unstubAllGlobals();
 });
+
+it("prefers a runnable Inspect task mapped to an existing reasoning dataset", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => {
+      const path = String(url).split("?")[0];
+      let items: unknown[] = [];
+      if (path.endsWith("/preferences"))
+        return new Response(
+          JSON.stringify({
+            theme: "system",
+            default_sample_limit: 2,
+            default_timeout_seconds: 900,
+          }),
+        );
+      if (path.endsWith("/models"))
+        items = [{ id: "m", name: "Model", validation_status: "validated" }];
+      if (path.endsWith("/models/m/versions"))
+        items = [
+          {
+            id: "mv",
+            revision: "a".repeat(40),
+            config: { context_length: 1024, quantization: "fp16" },
+          },
+        ];
+      if (path.endsWith("/datasets"))
+        items = [
+          {
+            id: "d",
+            name: "Reference data",
+            category: "reasoning",
+            source: "custom",
+          },
+        ];
+      if (path.endsWith("/datasets/d/versions"))
+        items = [{ id: "dv", sample_count: 1 }];
+      if (path.endsWith("/suites"))
+        items = [
+          {
+            id: "legacy",
+            slug: "reasoning",
+            name: "Legacy reasoning",
+            definition: {
+              scorer: "exact_match",
+              status: "experimental",
+              implementation_origin: "legacy_custom",
+            },
+          },
+          {
+            id: "inspect",
+            slug: "inspect_reference",
+            name: "Inspect reference",
+            definition: {
+              scorer: "inspect",
+              status: "experimental",
+              implementation_origin: "framework",
+            },
+          },
+        ];
+      if (path.endsWith("/framework-benchmarks"))
+        items = [
+          {
+            id: "inspect_reference",
+            name: "Inspect reference task",
+            suite: "inspect_reference",
+            dataset_category: "reasoning",
+            dataset_kind: "custom",
+            framework: "inspect",
+            kaggle_compatibility: "verification_pending",
+            description: "Custom task scoring, not a public benchmark",
+          },
+        ];
+      return new Response(JSON.stringify({ items }));
+    }),
+  );
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MemoryRouter>
+        <Wizard />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await userEvent.click(await screen.findByRole("checkbox"));
+  await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await userEvent.selectOptions(screen.getByLabelText("Dataset version"), "dv");
+  await waitFor(() =>
+    expect(screen.getByLabelText("Evaluation suite")).toHaveValue(
+      "inspect_reference",
+    ),
+  );
+  expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+  expect(
+    screen.getByText(/Custom task scoring, not a public benchmark/),
+  ).toBeVisible();
+  vi.unstubAllGlobals();
+});

@@ -12,6 +12,7 @@ import {
   useCanWrite,
   datasetFields,
 } from "../components/sections";
+import { FrameworkImports } from "../components/framework-import";
 import { CodeTaskBuilder } from "../components/code-task-builder";
 import { BenchmarkImports } from "../components/benchmark-import";
 export function Datasets() {
@@ -85,6 +86,7 @@ export function Datasets() {
           )
         }
       />
+      <FrameworkImports />
       <CodeTaskBuilder />
       <BenchmarkImports />
       <Panel title="Dataset registry">

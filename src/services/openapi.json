@@ -1421,6 +1421,111 @@
         ]
       }
     },
+    "/api/v1/evaluation-frameworks": {
+      "get": {
+        "tags": ["evaluation frameworks"],
+        "summary": "Frameworks",
+        "operationId": "frameworks_api_v1_evaluation_frameworks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/framework-benchmarks": {
+      "get": {
+        "tags": ["evaluation frameworks"],
+        "summary": "Benchmarks",
+        "operationId": "benchmarks_api_v1_framework_benchmarks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/datasets/import/framework": {
+      "post": {
+        "tags": ["evaluation frameworks"],
+        "summary": "Import Dataset",
+        "operationId": "import_dataset_api_v1_datasets_import_framework_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrameworkImport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suites": {
       "get": {
         "tags": ["evaluation suites"],
@@ -3898,6 +4003,31 @@
         "type": "object",
         "required": ["suite", "dataset_version_id"],
         "title": "EvaluationSelection"
+      },
+      "FrameworkImport": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "benchmark_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Benchmark Id"
+          },
+          "license_accepted": {
+            "type": "boolean",
+            "title": "License Accepted",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["name", "benchmark_id"],
+        "title": "FrameworkImport"
       },
       "Generation": {
         "properties": {
