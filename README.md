@@ -80,7 +80,7 @@ npm run test:e2e
 
 Thirty-eight unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
-failure, plus query-safe resource pagination. Eighteen browser tests use explicitly mocked test-only responses to verify desktop
+failure, plus query-safe resource pagination. Nineteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
 invalid preferences, live system changes, cross-tab synchronization, chart redraws,
 forms and mobile navigation without launching jobs. Independent CI runs
@@ -310,3 +310,11 @@ Inspect task data uses its separate framework binding and verification state.
 A live UI import of the official Inspect GSM8K task completed with 1,319 samples;
 ignored evidence is under `test-results/live-framework-import/`. No evaluation
 run or GPU job was submitted by the frontend verification agent.
+
+
+Dataset sample previews use 50-row limit/offset pages. The selected version and
+page offset are updated together, so version selection or successful upload/sample
+creation resets to page one without requesting the new version at an old offset.
+Changing dataset routes resets preview state. A read-only check against the real
+1,319-sample framework import confirmed 50 distinct samples on page two and a
+correct version-selection reset, without data or evaluation writes.

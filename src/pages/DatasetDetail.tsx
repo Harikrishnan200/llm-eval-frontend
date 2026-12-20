@@ -29,16 +29,32 @@ import { FunctionTestPreview } from "../components/function-test-preview";
 import { Heading, created, useCanWrite } from "../components/sections";
 export function DatasetDetail() {
   const { id } = useParams();
+  return id ? (
+    <DatasetDetailContent key={id} id={id} />
+  ) : (
+    <Empty message="No dataset selected." />
+  );
+}
+function DatasetDetailContent({ id }: { id: string }) {
   const write = useCanWrite();
   const cache = useQueryClient();
-  const [version, setVersion] = useState("");
+  const [preview, setPreview] = useState({ version: "", offset: 0 });
+  const { version, offset } = preview;
+  const pageSize = 50;
+  function selectVersion(version: string) {
+    setPreview({ version, offset: 0 });
+  }
   const [uploading, setUploading] = useState(false);
   async function upload(file: File) {
     setUploading(true);
     try {
       const data = new FormData();
       data.append("file", file);
-      await api(`/datasets/${id}/upload`, { method: "POST", body: data });
+      const saved = await api<DatasetVersion>(`/datasets/${id}/upload`, {
+        method: "POST",
+        body: data,
+      });
+      selectVersion(saved.id);
       toast.success("Dataset version uploaded");
       cache.invalidateQueries();
     } catch (e) {
@@ -103,8 +119,9 @@ export function DatasetDetail() {
                     <Button variant="outline">Add samples as JSON</Button>
                   }
                 >
-                  <Form
+                  <Form<DatasetVersion>
                     path={`/datasets/${id}/samples`}
+                    onSuccess={(saved) => selectVersion(saved.id)}
                     fields={[
                       {
                         name: "samples",
@@ -131,7 +148,7 @@ export function DatasetDetail() {
                         render: (r) => (
                           <button
                             className="text-button"
-                            onClick={() => setVersion(r.id)}
+                            onClick={() => selectVersion(r.id)}
                           >
                             {r.id.slice(0, 8)}
                           </button>
@@ -150,64 +167,100 @@ export function DatasetDetail() {
             description="Select a version above, or inspect the latest version."
           >
             <Remote<Page<DatasetSample>>
-              path={`/datasets/${id}/samples${version ? "?version_id=" + version : ""}`}
+              path={`/datasets/${id}/samples?limit=${pageSize}&offset=${offset}${version ? "&version_id=" + encodeURIComponent(version) : ""}`}
             >
-              {(s) =>
-                d.category === "coding" ||
-                (d.source === "benchmark" &&
-                  s.items.some(
-                    (sample) =>
-                      typeof sample.content.metadata?.benchmark_protocol ===
-                        "string" &&
-                      typeof sample.content.metadata?.test_harness === "string",
-                  )) ? (
-                  s.items.length ? (
-                    <div className="function-test-cases">
-                      {s.items.map((sample) => (
-                        <section
-                          key={sample.id}
-                          className="coding-sample-preview"
-                        >
-                          <h3>{sample.sample_id}</h3>
-                          <p className="sample-text">{sample.content.input}</p>
-                          {d.category === "coding" ? (
-                            <FunctionTestPreview
-                              metadata={sample.content.metadata}
-                            />
-                          ) : (
-                            <PythonBenchmarkPreview
-                              metadata={sample.content.metadata}
-                            />
-                          )}
-                        </section>
-                      ))}
-                    </div>
+              {(s) => (
+                <>
+                  {d.category === "coding" ||
+                  (d.source === "benchmark" &&
+                    s.items.some(
+                      (sample) =>
+                        typeof sample.content.metadata?.benchmark_protocol ===
+                          "string" &&
+                        typeof sample.content.metadata?.test_harness ===
+                          "string",
+                    )) ? (
+                    s.items.length ? (
+                      <div className="function-test-cases">
+                        {s.items.map((sample) => (
+                          <section
+                            key={sample.id}
+                            className="coding-sample-preview"
+                          >
+                            <h3>{sample.sample_id}</h3>
+                            <p className="sample-text">
+                              {sample.content.input}
+                            </p>
+                            {d.category === "coding" ? (
+                              <FunctionTestPreview
+                                metadata={sample.content.metadata}
+                              />
+                            ) : (
+                              <PythonBenchmarkPreview
+                                metadata={sample.content.metadata}
+                              />
+                            )}
+                          </section>
+                        ))}
+                      </div>
+                    ) : (
+                      <Empty message="No saved coding samples in this version." />
+                    )
                   ) : (
-                    <Empty message="No saved coding samples in this version." />
-                  )
-                ) : (
-                  <Table
-                    rows={s.items}
-                    columns={[
-                      { label: "Sample", render: (r) => r.sample_id },
-                      {
-                        label: "Input",
-                        render: (r) => (
-                          <div className="sample-text">{r.content.input}</div>
-                        ),
-                      },
-                      {
-                        label: "Expected answer",
-                        render: (r) => text(r.content.expected_output),
-                      },
-                      {
-                        label: "Context",
-                        render: (r) => text(r.content.context),
-                      },
-                    ]}
-                  />
-                )
-              }
+                    <Table
+                      rows={s.items}
+                      columns={[
+                        { label: "Sample", render: (r) => r.sample_id },
+                        {
+                          label: "Input",
+                          render: (r) => (
+                            <div className="sample-text">{r.content.input}</div>
+                          ),
+                        },
+                        {
+                          label: "Expected answer",
+                          render: (r) => text(r.content.expected_output),
+                        },
+                        {
+                          label: "Context",
+                          render: (r) => text(r.content.context),
+                        },
+                      ]}
+                    />
+                  )}
+                  <div
+                    className="pagination"
+                    role="group"
+                    aria-label="Sample preview pagination"
+                  >
+                    <Button
+                      variant="outline"
+                      disabled={offset === 0}
+                      onClick={() =>
+                        setPreview((current) => ({
+                          ...current,
+                          offset: Math.max(0, current.offset - pageSize),
+                        }))
+                      }
+                    >
+                      Previous samples
+                    </Button>
+                    <span>Page {Math.floor(offset / pageSize) + 1}</span>
+                    <Button
+                      variant="outline"
+                      disabled={!s.has_more}
+                      onClick={() =>
+                        setPreview((current) => ({
+                          ...current,
+                          offset: current.offset + pageSize,
+                        }))
+                      }
+                    >
+                      Next samples
+                    </Button>
+                  </div>
+                </>
+              )}
             </Remote>
           </Panel>
         </>
