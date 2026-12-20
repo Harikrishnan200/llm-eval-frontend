@@ -159,3 +159,13 @@ significance is not assessed and scores apply to the selected policy. Empty or
 unavailable data is never replaced with invented scores. Browser fixtures exercise
 policy creation, ranking inspection/export and viewer-only access; they do not
 create real evaluations or GPU jobs.
+
+
+The deployed weighted-ranking UI was verified against the existing two-model
+Kaggle run: both strict-reference scores are zero and share rank1. The read-only
+check confirmed the exported JSON matches the ranking response and inspected
+Light/Dark desktop and mobile layouts, without creating policies or GPU jobs.
+Ignored local evidence is stored under `test-results/live-ranking/`; the local
+verification helper is `.runtime/live-ranking-check.mjs` and reads credentials
+without logging them. The seven mocked browser tests also pass against the
+Docker-served UI at localhost:3000.

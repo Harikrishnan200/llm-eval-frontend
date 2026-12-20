@@ -1084,3 +1084,16 @@ textarea::placeholder {
 .ranking-breakdown table {
   min-width: 850px;
 }
+
+/* Keep model names readable while small screens scroll comparison columns. */
+.ranking-group > .table-wrap > table {
+  min-width: 660px;
+}
+.ranking-group > .table-wrap > table td:nth-child(2) {
+  min-width: 220px;
+}
+.ranking-group > small {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
