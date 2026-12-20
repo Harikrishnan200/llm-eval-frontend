@@ -78,7 +78,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Twenty-three unit/integration tests cover authentication, serialized refresh, expired-token
+Twenty-four unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
 failure, plus query-safe resource pagination. Twelve browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
@@ -215,3 +215,11 @@ across reloads when browser storage is available. The Nginx proxy preserves the
 browser's host and port and forwards its scheme for same-origin CSRF validation.
 Session browser tests cover deep-link reload, no login flash, refresh concurrency,
 cross-tab logout, temporary outages and pending logout recovery.
+
+
+Live Docker verification confirmed reload/deep-link restoration, persistent
+HttpOnly cookie attributes, restoration across three tabs, broadcast logout,
+retry after a temporary restoration outage and pending logout recovery across
+reload. No evaluation or dataset writes were made. Ignored screenshots are under
+`test-results/live-session/`; its local helper is `.runtime/live-session-check.mjs`.
+All twelve mocked browser tests also pass against localhost:3000.

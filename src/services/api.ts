@@ -1,3 +1,4 @@
+import type { Login } from "./contracts";
 export type { Entity, Page } from "./types";
 export type Tokens = { access_token: string };
 let accessToken: string | null = null;
@@ -145,7 +146,7 @@ export async function loginSession(email: string, password: string) {
     const data = await sessionRequest("/auth/session/login", {
       email,
       password,
-    });
+    } satisfies Login);
     if (current !== epoch) throw new ApiError("Session changed.", 401);
     accessToken = data.access_token;
   });
