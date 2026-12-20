@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Download, ExternalLink } from "lucide-react";
+import type { BenchmarkImport } from "../services/contracts";
 import { post } from "../services/api";
 import type { Dataset, DatasetVersion, Items } from "../services/types";
 import { Panel, Remote, Badge, ErrorBox, Empty } from "./shared";
@@ -45,7 +46,7 @@ function ImportForm({
         protocol: protocol.id,
         revision: revision.trim() || protocol.default_revision,
         license_accepted: accepted,
-      }),
+      } satisfies BenchmarkImport),
     onSuccess: () => {
       cache.invalidateQueries({
         predicate: (query) =>

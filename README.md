@@ -186,3 +186,12 @@ matrix as a table with implemented protocol IDs and coverage limitations. Browse
 tests use intercepted fixtures only, covering consent, source errors/retry, success,
 viewer-only access and Light/Dark/mobile layouts; no public dataset import or GPU
 job is performed by these tests.
+
+
+A separate live UI check imported the official 1,319-sample GSM8K test split at
+source revision `3101c7d5072418e28b9008a6636bde82a006892c`. The check first
+reconciled the dataset registry, submitted the normal guided form once and verified
+immutable source provenance and preserved MIT license text. Ignored evidence is
+under `test-results/live-benchmark/`; no evaluation run was started by this check.
+All nine browser tests passed against the Docker-served frontend. The live ranking
+export and both appearance modes were also rechecked after the mobile table fix.
