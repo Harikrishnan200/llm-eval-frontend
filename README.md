@@ -78,7 +78,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Twenty-eight unit/integration tests cover authentication, serialized refresh, expired-token
+Thirty unit/integration tests cover authentication, serialized refresh, expired-token
 downloads, error states, form validation/submission and run-key reuse after ambiguous
 failure, plus query-safe resource pagination. Fifteen browser tests use explicitly mocked test-only responses to verify desktop
 login/navigation, viewer appearance settings, saved and unavailable browser storage,
@@ -256,3 +256,10 @@ Ignored evidence is under `test-results/live-coding/`; the local helper is
 `.runtime/live-coding-task.mjs`. All fifteen browser tests and the live cookie-session
 regression check passed against the deployed ordinary-coding build. Agentic
 creation remains deferred.
+
+
+Coding dataset versions show expandable saved function-test contracts: entry point,
+positional arguments, keyword arguments and expected return values for each case.
+Zero and null expected returns are preserved. Malformed metadata is shown as
+unavailable rather than replaced with invented cases; other dataset previews retain
+their existing reference-answer tables.

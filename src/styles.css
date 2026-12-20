@@ -1196,3 +1196,40 @@ textarea::placeholder {
 .code-report table {
   min-width: 560px;
 }
+
+.coding-sample-preview {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  min-width: 0;
+}
+.function-test-cases {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.function-test-preview > p {
+  margin: 14px 0;
+}
+.function-test-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.function-test-values > div {
+  min-width: 0;
+}
+.function-test-values h4 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 10px 0 8px;
+}
+.function-test-values .json {
+  margin: 0;
+  max-height: 300px;
+}
+@media (max-width: 760px) {
+  .function-test-values {
+    grid-template-columns: 1fr;
+  }
+}

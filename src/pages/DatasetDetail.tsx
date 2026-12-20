@@ -13,6 +13,7 @@ import { api, post } from "../services/api";
 import {
   Panel,
   Remote,
+  Empty,
   Table,
   Json,
   Action,
@@ -21,6 +22,7 @@ import {
 } from "../components/shared";
 import { Button } from "../components/ui/button";
 import { Form } from "../components/form";
+import { FunctionTestPreview } from "../components/function-test-preview";
 import { Heading, created, useCanWrite } from "../components/sections";
 export function DatasetDetail() {
   const { id } = useParams();
@@ -142,28 +144,49 @@ export function DatasetDetail() {
             <Remote<Page<DatasetSample>>
               path={`/datasets/${id}/samples${version ? "?version_id=" + version : ""}`}
             >
-              {(s) => (
-                <Table
-                  rows={s.items}
-                  columns={[
-                    { label: "Sample", render: (r) => r.sample_id },
-                    {
-                      label: "Input",
-                      render: (r) => (
-                        <div className="sample-text">{r.content.input}</div>
-                      ),
-                    },
-                    {
-                      label: "Expected answer",
-                      render: (r) => text(r.content.expected_output),
-                    },
-                    {
-                      label: "Context",
-                      render: (r) => text(r.content.context),
-                    },
-                  ]}
-                />
-              )}
+              {(s) =>
+                d.category === "coding" ? (
+                  s.items.length ? (
+                    <div className="function-test-cases">
+                      {s.items.map((sample) => (
+                        <section
+                          key={sample.id}
+                          className="coding-sample-preview"
+                        >
+                          <h3>{sample.sample_id}</h3>
+                          <p className="sample-text">{sample.content.input}</p>
+                          <FunctionTestPreview
+                            metadata={sample.content.metadata}
+                          />
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <Empty message="No saved coding samples in this version." />
+                  )
+                ) : (
+                  <Table
+                    rows={s.items}
+                    columns={[
+                      { label: "Sample", render: (r) => r.sample_id },
+                      {
+                        label: "Input",
+                        render: (r) => (
+                          <div className="sample-text">{r.content.input}</div>
+                        ),
+                      },
+                      {
+                        label: "Expected answer",
+                        render: (r) => text(r.content.expected_output),
+                      },
+                      {
+                        label: "Context",
+                        render: (r) => text(r.content.context),
+                      },
+                    ]}
+                  />
+                )
+              }
             </Remote>
           </Panel>
         </>

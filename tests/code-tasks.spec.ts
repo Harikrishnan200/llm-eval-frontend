@@ -54,7 +54,15 @@ async function setup(page: Page, ambiguous = false) {
       stored = body.samples[0];
       if (ambiguous) return route.abort("failed");
       data = { id: "code-version", sample_count: 1 };
-    } else if (path.endsWith("/code-dataset/versions"))
+    } else if (path.endsWith("/datasets/code-dataset"))
+      data = {
+        id: "code-dataset",
+        name: "Function task",
+        category: "coding",
+        source: "custom",
+        details: {},
+      };
+    else if (path.endsWith("/code-dataset/versions"))
       data = list(stored ? [{ id: "code-version", sample_count: 1 }] : []);
     else if (path.endsWith("/code-dataset/samples"))
       data = list(
@@ -185,6 +193,28 @@ test("function task reconciles a lost version-save response without duplicating 
   await expect(
     page.getByRole("link", { name: "View code task dataset", exact: true }),
   ).toHaveAttribute("href", "/datasets/code-dataset");
+  await page
+    .getByRole("link", { name: "View code task dataset", exact: true })
+    .click();
+  await page
+    .getByText("Function add | 1 saved test case", { exact: true })
+    .click();
+  await expect(
+    page.getByText("Function entry point:", { exact: false }),
+  ).toHaveText("Function entry point: add");
+  await expect(
+    page.getByRole("heading", { name: "Expected return", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".function-test-values").getByText("3", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Expected answer", exact: true }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: "test-results/code-tasks/function-preview.png",
+    fullPage: true,
+  });
 });
 test("ordinary task validation rejects malformed arguments and exposes no agent editor", async ({
   page,
