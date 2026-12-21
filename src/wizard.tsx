@@ -193,7 +193,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
         >
           {step === 0 ? (
             <div className="choice-list">
-              {models.isPending ? (
+              {models.isPending || versions.some((query) => query.isPending) ? (
                 <p>Loading models...</p>
               ) : !available.length ? (
                 <Empty message="Register a supported model first." />

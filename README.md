@@ -184,7 +184,7 @@ The deployed Harness UI was checked against official ARC-Easy data (2,376 saved 
 
 The existing two-sample ARC-Easy verification run completed with official `acc,none` and `acc_norm,none` values of 0. Its samples retain structured likelihood output, null generation measurements, 100 real hardware telemetry rows and the downloadable raw `framework_results.json`. This verifies the pipeline on those two samples; it is not a full benchmark result. Historical runs expose read-only exports and report/artifact inspection; retry/cancel controls are reserved for the current Harness runner.
 
-Expanded catalog verification: 34 unit tests and 20 browser checks passed, including
+Expanded catalog verification: 34 unit tests and 21 browser checks passed, including
 MMLU minimum subject coverage and WikiText likelihood-only execution settings.
 The deployed catalog and all 14 pages passed light/dark/mobile, session reload and
 runtime-error checks. All ten enabled paths have CPU framework evidence and saved
@@ -196,3 +196,4 @@ same dataset identity and resumes polling, including after a lost retry response
 The suites catalog refreshes import/verification status automatically. The Docker
 frontend proxy resolves the backend service address periodically; replacing only
 the backend was tested without a frontend restart or losing the browser session.
+The wizard waits for model-version loading before displaying an empty-state prompt.
