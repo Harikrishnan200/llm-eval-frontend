@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 const benchmark = {
   id: "lm_eval_gsm8k",
-  name: "Harness GSM8K",
+  name: "GSM8K (LM Evaluation Harness, zero-shot)",
   category: "reasoning",
   framework: "lm_eval",
   suite: "lm_eval_gsm8k",
@@ -48,6 +48,19 @@ test("framework import reuses request key after lost response and polls to an im
       data = { id: "writer", email: "writer@example.test", role: "evaluator" };
     else if (path.endsWith("/framework-benchmarks"))
       data = { items: [benchmark] };
+    else if (path.endsWith("/datasets"))
+      data = {
+        items: [
+          {
+            id: "registry-fixture",
+            name: "Official GSM8K historical dataset",
+            category: "lm_eval_gsm8k",
+            source: "framework",
+            sensitive: false,
+          },
+        ],
+        has_more: false,
+      };
     else if (path.endsWith("/datasets/import/framework")) {
       calls.push({
         key: request.headers()["idempotency-key"],
@@ -99,8 +112,38 @@ test("framework import reuses request key after lost response and polls to an im
       0,
     );
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const importAction = page.getByRole("button", {
+    name: `Import official ${benchmark.name}`,
+    exact: true,
+  });
+  expect(
+    await importAction.evaluate(
+      (button) => button.scrollWidth <= button.clientWidth,
+    ),
+  ).toBeTruthy();
+  const card = importAction.locator("..");
+  const bounds = await importAction.boundingBox(),
+    cardBounds = await card.boundingBox();
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(
+    cardBounds!.x + cardBounds!.width,
+  );
+  expect(
+    await page
+      .locator(".dataset-registry-table td")
+      .first()
+      .evaluate((cell) => cell.getBoundingClientRect().width),
+  ).toBeGreaterThanOrEqual(220);
+  await page.screenshot({
+    path: "test-results/framework-catalog/import-mobile.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page
-    .getByRole("button", { name: "Import official Harness GSM8K", exact: true })
+    .getByRole("button", {
+      name: `Import official ${benchmark.name}`,
+      exact: true,
+    })
     .click();
   const consent = page.getByRole("checkbox", {
     name: "I have reviewed and accept the MIT license for this official framework dataset",

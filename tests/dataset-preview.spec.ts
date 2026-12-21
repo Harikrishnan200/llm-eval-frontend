@@ -45,6 +45,12 @@ test("sample preview reaches page two and resets atomically when selecting a his
               input: `Actual fixture page ${offset === 0 ? 1 : 2}`,
               expected_output: 0,
               context: [],
+              metadata: {
+                framework_doc: {
+                  choices: ["First fixture choice", "Second fixture choice"],
+                  answer: 0,
+                },
+              },
             },
           },
         ],
@@ -66,6 +72,12 @@ test("sample preview reaches page two and resets atomically when selecting a his
   await expect(
     page.getByRole("cell", { name: "latest-aaaa-sample-1", exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "View task record", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("First fixture choice");
+  await expect(page.getByRole("dialog")).toContainText('"answer": 0');
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Next samples", exact: true }).click();
   await expect(
     page.getByRole("cell", { name: "latest-aaaa-sample-51", exact: true }),

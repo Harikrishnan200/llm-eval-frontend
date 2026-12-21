@@ -1,10 +1,4 @@
 // Generated from backend OpenAPI; flexible JSON remains unknown.
-export type BenchmarkImport = {
-  name: string;
-  protocol: string;
-  revision?: string;
-  license_accepted?: boolean;
-};
 export type Body_upload_api_v1_datasets__identifier__upload_post = {
   file: string;
 };

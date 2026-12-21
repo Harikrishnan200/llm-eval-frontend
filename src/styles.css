@@ -1252,3 +1252,17 @@ textarea::placeholder {
   min-width: 260px;
   max-width: 420px;
 }
+
+.benchmark-protocol > .button {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: 38px;
+  text-align: left;
+}
+.dataset-registry-table table {
+  min-width: 720px;
+}
+.dataset-registry-table td:first-child {
+  min-width: 220px;
+}

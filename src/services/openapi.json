@@ -1357,70 +1357,6 @@
         }
       }
     },
-    "/api/v1/benchmark-protocols": {
-      "get": {
-        "tags": ["native benchmarks"],
-        "summary": "Supported Protocols",
-        "operationId": "supported_protocols_api_v1_benchmark_protocols_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/datasets/import/benchmark": {
-      "post": {
-        "tags": ["native benchmarks"],
-        "summary": "Import Benchmark",
-        "operationId": "import_benchmark_api_v1_datasets_import_benchmark_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BenchmarkImport"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
     "/api/v1/evaluation-frameworks": {
       "get": {
         "tags": ["evaluation frameworks"],
@@ -3791,36 +3727,6 @@
   },
   "components": {
     "schemas": {
-      "BenchmarkImport": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "protocol": {
-            "type": "string",
-            "const": "gsm8k_zero_shot",
-            "title": "Protocol"
-          },
-          "revision": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_./-]{1,100}$",
-            "title": "Revision",
-            "default": "master"
-          },
-          "license_accepted": {
-            "type": "boolean",
-            "title": "License Accepted",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": ["name", "protocol"],
-        "title": "BenchmarkImport"
-      },
       "Body_upload_api_v1_datasets__identifier__upload_post": {
         "properties": {
           "file": {

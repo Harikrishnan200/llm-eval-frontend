@@ -20,20 +20,25 @@ export function Datasets() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <Paged<Dataset>
-          path={`/datasets?q=${encodeURIComponent(q)}`}
-          columns={[
-            nameColumn("datasets"),
-            { label: "Source", render: (r) => r.source },
-            { label: "Category", render: (r) => <Badge value={r.category} /> },
-            {
-              label: "Sensitivity",
-              render: (r) =>
-                r.sensitive ? "Sensitive" : "Not marked sensitive",
-            },
-            created,
-          ]}
-        />
+        <div className="dataset-registry-table">
+          <Paged<Dataset>
+            path={`/datasets?q=${encodeURIComponent(q)}`}
+            columns={[
+              nameColumn("datasets"),
+              { label: "Source", render: (r) => r.source },
+              {
+                label: "Category",
+                render: (r) => <Badge value={r.category} />,
+              },
+              {
+                label: "Sensitivity",
+                render: (r) =>
+                  r.sensitive ? "Sensitive" : "Not marked sensitive",
+              },
+              created,
+            ]}
+          />
+        </div>
       </Panel>
     </>
   );

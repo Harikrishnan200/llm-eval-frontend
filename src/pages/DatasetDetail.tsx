@@ -6,7 +6,15 @@ import type {
 } from "../services/types";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { Panel, Remote, Empty, Table, Json, text } from "../components/shared";
+import {
+  Panel,
+  Remote,
+  Empty,
+  Table,
+  Json,
+  Modal,
+  text,
+} from "../components/shared";
 import { Button } from "../components/ui/button";
 import { PythonBenchmarkPreview } from "../components/python-benchmark-preview";
 import { FrameworkImportProgress } from "../components/framework-import";
@@ -137,6 +145,37 @@ function DatasetDetailContent({ id }: { id: string }) {
                           label: "Context",
                           render: (r) => text(r.content.context),
                         },
+                        ...(s.items.some(
+                          (sample) =>
+                            sample.content.metadata?.framework_doc !==
+                            undefined,
+                        )
+                          ? [
+                              {
+                                label: "Official task record",
+                                render: (sample: DatasetSample) =>
+                                  sample.content.metadata?.framework_doc !==
+                                  undefined ? (
+                                    <Modal
+                                      title={`Official task record | ${sample.sample_id}`}
+                                      trigger={
+                                        <Button variant="outline">
+                                          View task record
+                                        </Button>
+                                      }
+                                    >
+                                      <Json
+                                        value={
+                                          sample.content.metadata.framework_doc
+                                        }
+                                      />
+                                    </Modal>
+                                  ) : (
+                                    "Not available"
+                                  ),
+                              },
+                            ]
+                          : []),
                       ]}
                     />
                   )}
