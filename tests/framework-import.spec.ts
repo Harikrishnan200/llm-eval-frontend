@@ -193,6 +193,10 @@ test("framework import reuses request key after lost response and polls to an im
       0,
     );
   }
+  await expect(page.locator(".benchmark-protocol .badge").first()).toHaveText(
+    "kaggle verification pending",
+  );
+  await expect(page.getByText("experimental", { exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   const importAction = page.getByRole("button", {
     name: `Import official ${benchmark.name}`,

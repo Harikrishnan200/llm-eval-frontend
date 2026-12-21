@@ -257,6 +257,12 @@ for (const [key, minimum] of [
       exact: true,
     });
     await expect(count).toHaveAttribute("min", String(minimum));
+    await expect(
+      page.getByRole("combobox", { name: "Evaluation suite", exact: true }),
+    ).toContainText("kaggle verification pending");
+    await expect(
+      page.getByRole("option", { name: /experimental/ }),
+    ).toHaveCount(0);
     if (minimum > 1) {
       await expect(count).toHaveValue(String(minimum));
       await count.fill(String(minimum - 1));

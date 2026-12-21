@@ -6,6 +6,7 @@ import type { Dataset, DatasetVersion, Items } from "../services/types";
 import { allPages } from "../services/rankings";
 import {
   frameworkImportState,
+  benchmarkReadiness,
   type FrameworkBenchmark,
   type FrameworkImportResponse,
   type FrameworkImportBody,
@@ -245,7 +246,7 @@ export function FrameworkImports() {
                 <article key={benchmark.id} className="benchmark-protocol">
                   <div className="row">
                     <h3>{benchmark.name}</h3>
-                    <Badge value={benchmark.status} />
+                    <Badge value={benchmarkReadiness(benchmark)} />
                   </div>
                   <p>{benchmark.description}</p>
                   <div className="benchmark-facts">
@@ -254,12 +255,9 @@ export function FrameworkImports() {
                     {benchmark.expected_sample_count !== undefined && (
                       <span>
                         {benchmark.expected_sample_count.toLocaleString()}{" "}
-                        expected tasks
+                        reference samples
                       </span>
                     )}
-                    <span>
-                      {benchmark.kaggle_compatibility.replaceAll("_", " ")}
-                    </span>
                   </div>
                   <details>
                     <summary>Framework task configuration</summary>

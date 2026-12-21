@@ -22,7 +22,10 @@ import {
 } from "./components/shared";
 import { Button } from "./components/ui/button";
 import { Heading } from "./pages";
-import { type FrameworkBenchmark } from "./services/frameworks";
+import {
+  benchmarkReadiness,
+  type FrameworkBenchmark,
+} from "./services/frameworks";
 import { useAuth } from "./services/auth";
 function WizardContent({ defaults }: { defaults: Preferences }) {
   const nav = useNavigate();
@@ -295,7 +298,10 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                         (!!chosen && !compatible(s))
                       }
                     >
-                      {s.name} | {s.definition.status}
+                      {s.name} |{" "}
+                      {benchmarkReadiness(
+                        bindings.find((item) => item.suite === s.slug),
+                      ).replaceAll("_", " ")}
                     </option>
                   ))}
                 </select>
@@ -312,10 +318,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                     <strong>{selectedBinding.name}</strong>
                     <p>
                       Official LM Evaluation Harness task |{" "}
-                      {selectedBinding.kaggle_compatibility.replaceAll(
-                        "_",
-                        " ",
-                      )}
+                      {benchmarkReadiness(selectedBinding).replaceAll("_", " ")}
                     </p>
                     <p>{selectedBinding.description}</p>
                   </div>

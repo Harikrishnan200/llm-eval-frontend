@@ -101,7 +101,10 @@ real routes in both light and dark modes with zero JavaScript runtime errors.
 
 ## Current limitations
 
-The active task set is limited to official Harness paths advertised by the backend. Task status and Kaggle verification are explicit; an experimental label is not evidence of a validated full benchmark run. Historical artifact/configuration inspectors remain available. Agentic coding is deferred.
+The active task set is limited to official Harness paths advertised by the backend.
+Readiness distinguishes Kaggle smoke verification, pending verification and blocked
+tasks. Smoke verification is not a full benchmark/model-quality result. Historical
+artifact/configuration inspectors remain available. Agentic coding is deferred.
 
 The initial JavaScript chunk is about 624 kB (190 kB gzip), down from 1,071 kB.
 The lazy chart renderer is a separate 485 kB chunk. The initial chunk still triggers
@@ -188,8 +191,10 @@ Expanded catalog verification: 34 unit tests and 21 browser checks passed, inclu
 MMLU minimum subject coverage and WikiText likelihood-only execution settings.
 The deployed catalog and all 14 pages passed light/dark/mobile, session reload and
 runtime-error checks. All ten enabled paths have CPU framework evidence and saved
-datasets; only ARC-Easy currently has real Kaggle verification. The user raised
-MAX_SAMPLES to 50,000 and the expanded real Kaggle check is submitted.
+datasets. All ten enabled paths now have a bounded real Kaggle verification: one
+model, 87 documents and 92 official metrics. This does not establish full-benchmark
+accuracy. Active dataset/wizard labels use Kaggle smoke verification rather than
+the blanket experimental flag; immutable historical configs retain their labels.
 
 Failed official dataset imports offer a writer-only retry action that reuses the
 same dataset identity and resumes polling, including after a lost retry response.

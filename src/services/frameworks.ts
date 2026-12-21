@@ -61,6 +61,15 @@ export interface FrameworkImportResponse {
   import_status: FrameworkImportPhase;
 }
 export type FrameworkImportBody = FrameworkImport;
+export function benchmarkReadiness(
+  item?: Pick<FrameworkBenchmark, "enabled" | "kaggle_compatibility">,
+) {
+  if (item?.enabled === false || item?.kaggle_compatibility === "unavailable")
+    return "blocked";
+  return item?.kaggle_compatibility === "verified"
+    ? "kaggle_smoke_verified"
+    : "kaggle_verification_pending";
+}
 export function frameworkImportState(dataset: Dataset | undefined) {
   const value = dataset?.details?.framework_import;
   if (
