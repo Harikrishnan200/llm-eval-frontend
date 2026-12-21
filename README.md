@@ -169,7 +169,12 @@ Docker-served UI at localhost:3000.
 
 ## Official Harness task imports
 
-LM Evaluation Harness is the only active evaluation engine. Datasets offers the official task imports advertised by the backend (ARC Easy, HellaSwag and GSM8K). Each import requires explicit acceptance of the linked dataset license. Lost responses retain the same idempotency key and body; the dataset worker is polled until an immutable version is available. Dataset loading does not start inference.
+LM Evaluation Harness is the only active evaluation engine. Datasets offers ten
+reviewed benchmark families advertised by the backend, including the complete
+MMLU and MMLU-Pro subject groups. Each import requires explicit acceptance of the
+linked dataset license. Lost responses retain the same idempotency key and body;
+the dataset worker is polled until an immutable version is available. Dataset
+loading does not start inference. HumanEval is displayed as blocked.
 
 New evaluations only allow advertised Harness tasks with compatible official dataset versions. Exact official metric and filter names are preserved. Likelihood evaluations may have no generated text or per-sample generation timing; missing measurements are never fabricated. Telemetry remains separate from evaluation scoring.
 
@@ -178,3 +183,10 @@ Custom dataset creators, Hub file import, sample editing, custom Python task bui
 The deployed Harness UI was checked against official ARC-Easy data (2,376 saved samples), distinct preview pages, the saved choices/answer-key record, and the earlier three-case CPU report. Reloads retained six deep links and the persistent cookie session. Light, Dark and mobile layouts were inspected without submitting evaluations or imports.
 
 The existing two-sample ARC-Easy verification run completed with official `acc,none` and `acc_norm,none` values of 0. Its samples retain structured likelihood output, null generation measurements, 100 real hardware telemetry rows and the downloadable raw `framework_results.json`. This verifies the pipeline on those two samples; it is not a full benchmark result. Historical runs expose read-only exports and report/artifact inspection; retry/cancel controls are reserved for the current Harness runner.
+
+Expanded catalog verification: 34 unit tests and 20 browser checks passed, including
+MMLU minimum subject coverage and WikiText likelihood-only execution settings.
+The deployed catalog passed light/dark/mobile, session reload and runtime-error
+checks. All ten enabled paths have CPU framework evidence; only ARC-Easy currently
+has real Kaggle verification. The three larger dataset imports need the user's
+MAX_SAMPLES setting increased from 10,000; see the backend development status.
