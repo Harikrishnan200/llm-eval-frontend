@@ -186,7 +186,13 @@ The existing two-sample ARC-Easy verification run completed with official `acc,n
 
 Expanded catalog verification: 34 unit tests and 20 browser checks passed, including
 MMLU minimum subject coverage and WikiText likelihood-only execution settings.
-The deployed catalog passed light/dark/mobile, session reload and runtime-error
-checks. All ten enabled paths have CPU framework evidence; only ARC-Easy currently
-has real Kaggle verification. The three larger dataset imports need the user's
-MAX_SAMPLES setting increased from 10,000; see the backend development status.
+The deployed catalog and all 14 pages passed light/dark/mobile, session reload and
+runtime-error checks. All ten enabled paths have CPU framework evidence and saved
+datasets; only ARC-Easy currently has real Kaggle verification. The user raised
+MAX_SAMPLES to 50,000 and the expanded real Kaggle check is submitted.
+
+Failed official dataset imports offer a writer-only retry action that reuses the
+same dataset identity and resumes polling, including after a lost retry response.
+The suites catalog refreshes import/verification status automatically. The Docker
+frontend proxy resolves the backend service address periodically; replacing only
+the backend was tested without a frontend restart or losing the browser session.

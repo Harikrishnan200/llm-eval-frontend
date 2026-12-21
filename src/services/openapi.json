@@ -1462,6 +1462,49 @@
         }
       }
     },
+    "/api/v1/datasets/{identifier}/framework-import/retry": {
+      "post": {
+        "tags": ["evaluation frameworks"],
+        "summary": "Retry Import",
+        "operationId": "retry_import_api_v1_datasets__identifier__framework_import_retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suites": {
       "get": {
         "tags": ["evaluation suites"],

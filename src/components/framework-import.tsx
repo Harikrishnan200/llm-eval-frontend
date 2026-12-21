@@ -22,6 +22,18 @@ export function FrameworkImportProgress({
   initialStatus?: FrameworkImportPhase;
 }) {
   const cache = useQueryClient();
+  const write = useCanWrite();
+  const retry = useMutation({
+    mutationFn: () =>
+      post<FrameworkImportResponse>(
+        `/datasets/${dataset.id}/framework-import/retry`,
+        {},
+      ),
+    onSuccess: (result) => {
+      cache.setQueryData([`/datasets/${dataset.id}`], result.dataset);
+      cache.invalidateQueries({ queryKey: ["/framework-benchmarks"] });
+    },
+  });
   const latest = useQuery({
     queryKey: [`/datasets/${dataset.id}`],
     queryFn: () => api<Dataset>(`/datasets/${dataset.id}`),
@@ -74,6 +86,17 @@ export function FrameworkImportProgress({
       )}
       {versions.error && (
         <ErrorBox error={versions.error} retry={() => versions.refetch()} />
+      )}
+      {retry.error && <ErrorBox error={retry.error} />}
+      {write && status === "failed" && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={retry.isPending}
+          onClick={() => retry.mutate()}
+        >
+          {retry.isPending ? "Retrying import..." : "Retry dataset import"}
+        </Button>
       )}
       {saved && (
         <p>

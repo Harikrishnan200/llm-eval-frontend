@@ -414,7 +414,7 @@ export function FrameworkCatalog() {
           );
         }}
       </Remote>
-      <Remote<Items<FrameworkBenchmark>> path="/framework-benchmarks">
+      <Remote<Items<FrameworkBenchmark>> path="/framework-benchmarks" refresh>
         {(data) => <BenchmarkLibrary items={data.items} />}
       </Remote>
     </>

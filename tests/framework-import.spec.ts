@@ -1,4 +1,85 @@
 import { test, expect } from "@playwright/test";
+
+test("failed imports can retry the same dataset after a lost retry response", async ({
+  page,
+}) => {
+  let phase = "failed",
+    attempts = 0,
+    unexpectedImports = 0;
+  await page.route("**/api/v1/**", (route) => {
+    const request = route.request(),
+      path = new URL(request.url()).pathname;
+    if (path.endsWith("/auth/session"))
+      return route.fulfill({ status: 401, json: {} });
+    let data: unknown = { items: [], has_more: false };
+    const dataset = () => ({
+      id: "retry-data",
+      name: "Retry MMLU fixture",
+      source: "framework",
+      category: "lm_eval_mmlu",
+      details: {
+        framework_import: {
+          status: phase,
+          error:
+            phase === "failed"
+              ? "Increase MAX_SAMPLES and retry the import."
+              : null,
+          version_id: phase === "completed" ? "saved-version" : null,
+        },
+      },
+    });
+    if (path.endsWith("/auth/session/login"))
+      data = { access_token: "fixture" };
+    else if (path.endsWith("/auth/me"))
+      data = { id: "writer", email: "writer@example.test", role: "evaluator" };
+    else if (path.endsWith("/framework-import/retry")) {
+      attempts++;
+      phase = "queued";
+      if (attempts === 1) return route.abort("failed");
+      data = { dataset: dataset(), import_status: "queued" };
+    } else if (path.endsWith("/datasets/import/framework")) unexpectedImports++;
+    else if (path.endsWith("/datasets/retry-data")) {
+      if (phase === "queued") phase = "completed";
+      data = dataset();
+    } else if (path.endsWith("/retry-data/versions") && phase === "completed")
+      data = {
+        items: [
+          {
+            id: "saved-version",
+            sample_count: 14042,
+            checksum: "fixture",
+            provenance: {},
+          },
+        ],
+        has_more: false,
+      };
+    return route.fulfill({ json: data });
+  });
+  await page.goto("/datasets/retry-data");
+  await page.getByLabel("Email", { exact: true }).fill("writer@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("fixture-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const retry = page.getByRole("button", {
+    name: "Retry dataset import",
+    exact: true,
+  });
+  await expect(
+    page.getByText("Increase MAX_SAMPLES and retry the import.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await retry.click();
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  await expect(
+    page.getByText("Official framework dataset import completed.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  expect(attempts).toBe(2);
+  expect(unexpectedImports).toBe(0);
+});
 const benchmark = {
   id: "lm_eval_gsm8k",
   name: "GSM8K (LM Evaluation Harness, zero-shot)",
