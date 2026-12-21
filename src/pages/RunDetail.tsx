@@ -54,14 +54,22 @@ export function RunDetail() {
                   label="Export JSON"
                   run={() => download(`/runs/${id}/export`, `run-${id}.json`)}
                 />
-                {write && (
-                  <Action
-                    label="Cancel"
-                    confirm
-                    run={() => post(`/runs/${id}/cancel`)}
-                  />
-                )}
                 {write &&
+                  r.config.runner_version === "0.3.0" &&
+                  ![
+                    "completed",
+                    "failed",
+                    "cancelled",
+                    "partially_completed",
+                  ].includes(r.status) && (
+                    <Action
+                      label="Cancel"
+                      confirm
+                      run={() => post(`/runs/${id}/cancel`)}
+                    />
+                  )}
+                {write &&
+                  r.config.runner_version === "0.3.0" &&
                   ["failed", "cancelled", "partially_completed"].includes(
                     r.status || "",
                   ) && <RetryRun id={id!} />}

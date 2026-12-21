@@ -168,3 +168,7 @@ LM Evaluation Harness is the only active evaluation engine. Datasets offers the 
 New evaluations only allow advertised Harness tasks with compatible official dataset versions. Exact official metric and filter names are preserved. Likelihood evaluations may have no generated text or per-sample generation timing; missing measurements are never fabricated. Telemetry remains separate from evaluation scoring.
 
 Custom dataset creators, Hub file import, sample editing, custom Python task builders and earlier native protocol import controls have been removed from active flows. Existing dataset versions, raw results and historical CPU reports remain readable. No evaluation or import is submitted by CI.
+
+The deployed Harness UI was checked against official ARC-Easy data (2,376 saved samples), distinct preview pages, the saved choices/answer-key record, and the earlier three-case CPU report. Reloads retained six deep links and the persistent cookie session. Light, Dark and mobile layouts were inspected without submitting evaluations or imports.
+
+The existing two-sample ARC-Easy verification run completed with official `acc,none` and `acc_norm,none` values of 0. Its samples retain structured likelihood output, null generation measurements, 100 real hardware telemetry rows and the downloadable raw `framework_results.json`. This verifies the pipeline on those two samples; it is not a full benchmark result. Historical runs expose read-only exports and report/artifact inspection; retry/cancel controls are reserved for the current Harness runner.
