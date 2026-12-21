@@ -8,41 +8,28 @@ export function FrameworkCatalog() {
   return (
     <>
       <Panel
-        title="Evaluation frameworks"
-        description="Framework roles, pinned packages and Kaggle verification are reported by the backend registry."
+        title="LM Evaluation Harness"
+        description="The active evaluation engine. Task availability and Kaggle verification are reported by the backend."
       >
         <Remote<Catalog> path="/evaluation-frameworks">
           {(catalog) => (
-            <>
-              <p>
-                Strategy:{" "}
-                {catalog.strategy?.replaceAll("_", " ") || "Not reported"}
-              </p>
-              <p className="notice">
-                Category mappings describe framework roles. Availability and
-                verification are reported for each benchmark binding below.
-              </p>
-              <div className="suite-grid">
-                {catalog.items.map((framework) => (
+            <div className="suite-grid">
+              {catalog.items
+                .filter((framework) => framework.id === "lm_eval")
+                .map((framework) => (
                   <section key={framework.id} className="framework-card">
                     <div className="row">
                       <h3>{framework.name}</h3>
                       <Badge value={framework.kaggle_compatibility} />
                     </div>
-                    <p>{framework.role.replaceAll("_", " ")}</p>
                     <p>
-                      Mapped categories:{" "}
                       {framework.categories
-                        .map((category) =>
-                          category === "agentic_coding"
-                            ? "agentic coding (deferred)"
-                            : category.replaceAll("_", " "),
-                        )
+                        .map((category) => category.replaceAll("_", " "))
                         .join(", ")}
                     </p>
                     <small>
                       {framework.version
-                        ? `Framework version ${framework.version}`
+                        ? `Version ${framework.version}`
                         : "Version not reported"}
                       {framework.enabled === false ? " | Disabled" : ""}
                     </small>
@@ -57,100 +44,91 @@ export function FrameworkCatalog() {
                             </div>
                           ),
                         )}
-                        <div>
-                          <dt>Dependency group</dt>
-                          <dd>
-                            {framework.dependency_group || "Not configured"}
-                          </dd>
-                        </div>
                       </dl>
                     </details>
                   </section>
                 ))}
-              </div>
-            </>
+            </div>
           )}
         </Remote>
       </Panel>
       <Panel
-        title="Framework benchmark bindings"
-        description="Custom task scoring and official public benchmark datasets have separate bindings and verification states."
+        title="Official Harness tasks"
+        description="Task definitions, metric filters and verification remain specific to each benchmark. Telemetry is a separate measurement, not another evaluation engine."
       >
         <Remote<Items<FrameworkBenchmark>> path="/framework-benchmarks">
           {(data) => (
-            <Table
-              rows={data.items}
-              columns={[
-                {
-                  label: "Benchmark / task",
-                  render: (item) => (
-                    <>
-                      <strong>{item.name}</strong>
-                      <p>{item.description}</p>
-                    </>
-                  ),
-                },
-                { label: "Framework", render: (item) => item.framework },
-                {
-                  label: "Dataset",
-                  render: (item) => (
-                    <>
-                      <span>
-                        {item.dataset_kind === "custom"
-                          ? "Custom dataset task"
-                          : "Official framework dataset"}
-                      </span>
-                      <br />
-                      <small>Category: {item.dataset_category}</small>
-                      {item.expected_sample_count !== undefined && (
+            <div className="harness-task-table">
+              <Table
+                rows={data.items.filter(
+                  (item) =>
+                    item.framework === "lm_eval" &&
+                    item.dataset_kind === "framework",
+                )}
+                columns={[
+                  {
+                    label: "Task",
+                    render: (item) => (
+                      <>
+                        <strong>{item.name}</strong>
+                        <p>{item.description}</p>
+                      </>
+                    ),
+                  },
+                  {
+                    label: "Dataset",
+                    render: (item) => (
+                      <>
+                        Official Harness dataset
+                        {item.expected_sample_count !== undefined && (
+                          <p>
+                            {item.expected_sample_count.toLocaleString()}{" "}
+                            expected samples
+                          </p>
+                        )}
+                      </>
+                    ),
+                  },
+                  {
+                    label: "Status",
+                    render: (item) => (
+                      <>
+                        <Badge value={item.status} />
+                        <p>{item.kaggle_compatibility.replaceAll("_", " ")}</p>
+                      </>
+                    ),
+                  },
+                  {
+                    label: "Official metrics",
+                    render: (item) =>
+                      item.metrics.map((metric) => (
+                        <div key={metric.name}>
+                          {metric.name} <small>({metric.unit})</small>
+                        </div>
+                      )),
+                  },
+                  {
+                    label: "Protocol",
+                    render: (item) => (
+                      <details>
+                        <summary>Task definition</summary>
+                        <p>{item.binding}</p>
                         <p>
-                          {item.expected_sample_count.toLocaleString()} expected
-                          tasks
+                          Capabilities: {item.model_capabilities.join(", ")}
                         </p>
-                      )}
-                    </>
-                  ),
-                },
-                {
-                  label: "Status",
-                  render: (item) => (
-                    <>
-                      <Badge value={item.status} />
-                      <p>{item.kaggle_compatibility.replaceAll("_", " ")}</p>
-                    </>
-                  ),
-                },
-                {
-                  label: "Metrics",
-                  render: (item) =>
-                    item.metrics.map((metric) => (
-                      <div key={metric.name}>
-                        {metric.name} <small>({metric.unit})</small>
-                      </div>
-                    )),
-                },
-                {
-                  label: "Protocol",
-                  render: (item) => (
-                    <details>
-                      <summary>Inspect binding</summary>
-                      <p>{item.binding}</p>
-                      <p>Capabilities: {item.model_capabilities.join(", ")}</p>
-                      <h3>Task configuration</h3>
-                      <Json value={item.task_config} />
-                      <h3>Execution</h3>
-                      <Json value={item.execution} />
-                      {item.verification && (
-                        <>
-                          <h3>Verification</h3>
-                          <Json value={item.verification} />
-                        </>
-                      )}
-                    </details>
-                  ),
-                },
-              ]}
-            />
+                        <Json value={item.task_config} />
+                        {item.verification && (
+                          <>
+                            <h3>Verification</h3>
+                            <Json value={item.verification} />
+                          </>
+                        )}
+                      </details>
+                    ),
+                  },
+                ]}
+              />
+            </div>
           )}
         </Remote>
       </Panel>

@@ -57,7 +57,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       ["/runs", "Evaluation runs", Activity],
       ["/leaderboard", "Leaderboard", Trophy],
       ["/explorer", "Result explorer", Search],
-      ["/playground", "Batch playground", MessageSquare],
+      ["/playground", "Playground history", MessageSquare],
     ],
   },
   {

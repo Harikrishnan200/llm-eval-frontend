@@ -87,13 +87,12 @@ export function CodeReports({ id }: { id: string }) {
   const [offset, setOffset] = useState(0);
   return (
     <Panel
-      title="CPU code verification"
-      description="Kaggle model generation finishes before isolated CPU checks determine the final job status."
+      title="Historical CPU reports"
+      description="Persisted verification records from earlier evaluation engines."
     >
       <div className="notice">
-        Python source is generated on Kaggle and verified by an isolated CPU
-        worker. Results apply to the frozen dataset, protocol and generation
-        settings.
+        These saved records describe the original dataset, protocol and
+        execution settings. New evaluations use LM Evaluation Harness.
       </div>
       <Remote<Page<CodeExecution>>
         path={`/runs/${id}/code-executions?limit=100&offset=${offset}`}

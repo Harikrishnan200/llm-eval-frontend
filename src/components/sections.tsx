@@ -29,7 +29,7 @@ export const titles: Record<string, string> = {
   "/runs": "Evaluation runs",
   "/leaderboard": "Leaderboard",
   "/explorer": "Result explorer",
-  "/playground": "Batch playground",
+  "/playground": "Playground history",
   "/infrastructure": "Kaggle infrastructure",
   "/settings": "Settings",
 };
@@ -72,23 +72,6 @@ export const modelFields: Field[] = [
     value: "fp16",
   },
   { name: "description", label: "Description", type: "textarea" },
-];
-export const datasetFields: Field[] = [
-  { name: "name", label: "Dataset name", required: true },
-  {
-    name: "category",
-    label: "Suite category",
-    value: "reasoning",
-    required: true,
-  },
-  { name: "description", label: "Description", type: "textarea" },
-  { name: "license", label: "License" },
-  {
-    name: "sensitive",
-    label: "Contains sensitive data",
-    type: "checkbox",
-    value: true,
-  },
 ];
 export function Heading({
   title,
@@ -182,10 +165,16 @@ export function SampleTable({ rows }: { rows: SampleResult[] }) {
       columns={[
         { label: "Sample", render: (r) => r.sample_id },
         {
-          label: "Model response",
+          label: "Recorded output",
           render: (r) => (
             <div className="sample-text">
-              {r.content.response ?? "No response"}
+              {["multiple_choice", "likelihood"].includes(
+                r.content.output_kind || "",
+              ) && <small>Likelihood evaluation</small>}
+              {r.content.output_kind === "generate_until" && (
+                <small>Text generation</small>
+              )}
+              <div>{r.content.response ?? "No generated text recorded"}</div>
             </div>
           ),
         },

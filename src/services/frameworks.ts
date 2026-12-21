@@ -25,6 +25,7 @@ export interface FrameworkBenchmark {
   binding: string;
   status: string;
   dataset_kind: "custom" | "framework";
+  output_type?: "multiple_choice" | "generate_until";
   dataset_category: string;
   metrics: NonNullable<SuiteDefinition["metrics"]>;
   model_capabilities: string[];

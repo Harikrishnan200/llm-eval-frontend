@@ -72,7 +72,7 @@ export function RunDetail() {
             {[
               "Overview",
               ...Object.keys(paths),
-              "CPU code verification",
+              "Historical CPU reports",
               "Configuration",
             ].map((x) => (
               <button
@@ -114,7 +114,7 @@ export function RunDetail() {
                   <section key={title}>
                     <h3>{title}</h3>
                     <dl>
-                      {Object.entries(values).map(([key, value]) => (
+                      {Object.entries(values || {}).map(([key, value]) => (
                         <div key={key}>
                           <dt>
                             {(key[0].toUpperCase() + key.slice(1)).replaceAll(
@@ -134,7 +134,7 @@ export function RunDetail() {
                 </p>
               </Panel>
             </div>
-          ) : tab === "CPU code verification" ? (
+          ) : tab === "Historical CPU reports" ? (
             <CodeReports key={id} id={id!} />
           ) : tab === "Hardware performance" ? (
             <PerformancePanel id={id!} />

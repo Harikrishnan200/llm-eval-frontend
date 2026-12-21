@@ -1,17 +1,17 @@
 import { test, expect } from "@playwright/test";
 const benchmark = {
-  id: "inspect_gsm8k",
-  name: "Inspect GSM8K",
+  id: "lm_eval_gsm8k",
+  name: "Harness GSM8K",
   category: "reasoning",
-  framework: "inspect",
-  suite: "inspect_gsm8k",
-  binding: "inspect_evals/gsm8k",
+  framework: "lm_eval",
+  suite: "lm_eval_gsm8k",
+  binding: "gsm8k",
   status: "experimental",
   dataset_kind: "framework",
-  dataset_category: "inspect_gsm8k",
+  dataset_category: "lm_eval_gsm8k",
   metrics: [
     {
-      name: "accuracy",
+      name: "exact_match,strict-match",
       unit: "ratio",
       range: [0, 1],
       higher_is_better: true,
@@ -21,7 +21,8 @@ const benchmark = {
   model_capabilities: ["text"],
   execution: { provider: "kaggle" },
   task_config: { fewshot: 0 },
-  description: "Official public GSM8K task data loaded through InspectEvals.",
+  description:
+    "Official public GSM8K task data loaded through LM Evaluation Harness.",
   license: "MIT",
   license_url:
     "https://github.com/openai/grade-school-math/blob/master/LICENSE",
@@ -56,8 +57,8 @@ test("framework import reuses request key after lost response and polls to an im
       data = {
         dataset: {
           id: "framework-data",
-          name: "Inspect GSM8K fixture",
-          category: "inspect_gsm8k",
+          name: "Harness GSM8K fixture",
+          category: "lm_eval_gsm8k",
           source: "framework",
           details: { framework_import: { status: "queued" } },
         },
@@ -67,8 +68,8 @@ test("framework import reuses request key after lost response and polls to an im
       reads++;
       data = {
         id: "framework-data",
-        name: "Inspect GSM8K fixture",
-        category: "inspect_gsm8k",
+        name: "Harness GSM8K fixture",
+        category: "lm_eval_gsm8k",
         source: "framework",
         details: {
           framework_import:
@@ -88,8 +89,18 @@ test("framework import reuses request key after lost response and polls to an im
   await page.getByLabel("Email", { exact: true }).fill("writer@example.test");
   await page.getByLabel("Password", { exact: true }).fill("fixture-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  for (const name of [
+    "Create dataset",
+    "Import dataset",
+    "Create Python task",
+    "Import HumanEval Python",
+  ]) {
+    await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
+      0,
+    );
+  }
   await page
-    .getByRole("button", { name: "Import official Inspect GSM8K", exact: true })
+    .getByRole("button", { name: "Import official Harness GSM8K", exact: true })
     .click();
   const consent = page.getByRole("checkbox", {
     name: "I have reviewed and accept the MIT license for this official framework dataset",
@@ -110,7 +121,7 @@ test("framework import reuses request key after lost response and polls to an im
   ).toHaveAttribute("href", benchmark.license_url);
   await page
     .getByLabel("Framework dataset name", { exact: true })
-    .fill("Inspect GSM8K fixture");
+    .fill("Harness GSM8K fixture");
   await consent.check();
   await page
     .getByRole("button", {
@@ -142,8 +153,8 @@ test("framework import reuses request key after lost response and polls to an im
   expect(calls[0].key).toBeTruthy();
   expect(calls[1]).toEqual(calls[0]);
   expect(calls[1].body).toEqual({
-    name: "Inspect GSM8K fixture",
-    benchmark_id: "inspect_gsm8k",
+    name: "Harness GSM8K fixture",
+    benchmark_id: "lm_eval_gsm8k",
     license_accepted: true,
   });
   await expect(
@@ -151,7 +162,7 @@ test("framework import reuses request key after lost response and polls to an im
   ).toHaveAttribute("href", "/datasets/framework-data");
 });
 
-test("framework catalog separates custom tasks, official benchmarks and unconfigured extensions", async ({
+test("catalog offers Harness only and excludes legacy engine setup", async ({
   page,
 }) => {
   await page.route("**/api/v1/**", (route) => {
@@ -166,47 +177,54 @@ test("framework catalog separates custom tasks, official benchmarks and unconfig
     else if (path.endsWith("/evaluation-frameworks"))
       data = {
         schema_version: "1.0",
-        strategy: "framework_first",
+        strategy: "lm_eval_only",
         items: [
           {
-            id: "inspect",
-            name: "Inspect AI",
+            id: "lm_eval",
+            name: "LM Evaluation Harness",
             version: "fixture-version",
-            role: "execution_core",
-            packages: {
-              inspect_ai: "fixture-core",
-              inspect_evals: "fixture-tasks",
-            },
+            role: "evaluation_engine",
+            packages: { lm_eval: "fixture" },
             categories: ["reasoning"],
-            dependency_group: "inspect",
+            dependency_group: null,
             kaggle_compatibility: "verification_pending",
             enabled: true,
           },
           {
-            id: "lmms",
-            name: "LMMS Eval",
-            role: "vision_extension",
+            id: "inspect",
+            name: "Obsolete engine fixture",
+            role: "legacy",
             packages: {},
-            categories: ["vision"],
+            categories: [],
             dependency_group: null,
             kaggle_compatibility: "not_verified",
-            enabled: false,
           },
         ],
       };
     else if (path.endsWith("/framework-benchmarks"))
       data = {
         items: [
+          benchmark,
           {
             ...benchmark,
-            id: "inspect_reference",
-            name: "Inspect reference task",
-            dataset_kind: "custom",
-            dataset_category: "reasoning",
-            import_available: false,
-            description: "Custom task scoring, not a public benchmark",
+            id: "lm_eval_arc_easy",
+            name: "ARC Easy",
+            binding: "arc_easy",
+            metrics: [{ ...benchmark.metrics[0], name: "acc,none" }],
           },
-          benchmark,
+          {
+            ...benchmark,
+            id: "lm_eval_hellaswag",
+            name: "HellaSwag",
+            binding: "hellaswag",
+            metrics: [{ ...benchmark.metrics[0], name: "acc_norm,none" }],
+          },
+          {
+            ...benchmark,
+            id: "legacy",
+            name: "Legacy task fixture",
+            framework: "inspect",
+          },
         ],
       };
     return route.fulfill({ json: data });
@@ -216,26 +234,24 @@ test("framework catalog separates custom tasks, official benchmarks and unconfig
   await page.getByLabel("Password", { exact: true }).fill("fixture-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Evaluation frameworks", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText("Inspect AI", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("Custom dataset task", { exact: true }),
+    page.getByRole("heading", { name: "LM Evaluation Harness", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("Official framework dataset", { exact: true }),
+    page.getByRole("heading", { name: "Official Harness tasks", exact: true }),
   ).toBeVisible();
-  const extension = page
-    .locator(".framework-card")
-    .filter({
-      has: page.getByRole("heading", { name: "LMMS Eval", exact: true }),
-    });
-  await extension
-    .getByText("Packages and reproducibility", { exact: true })
-    .click();
   await expect(
-    extension.getByText("Not configured", { exact: true }),
+    page.getByText("exact_match,strict-match", { exact: false }),
   ).toBeVisible();
+  await expect(page.getByText("ARC Easy", { exact: true })).toBeVisible();
+  await expect(page.getByText("HellaSwag", { exact: true })).toBeVisible();
+  await expect(page.getByText("acc,none", { exact: false })).toBeVisible();
+  await expect(page.getByText("acc_norm,none", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("Obsolete engine fixture", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Legacy task fixture", { exact: true }),
+  ).toHaveCount(0);
   for (const theme of ["light", "dark"]) {
     await page
       .getByRole("combobox", { name: "Appearance", exact: true })
@@ -245,4 +261,20 @@ test("framework catalog separates custom tasks, official benchmarks and unconfig
       fullPage: true,
     });
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page
+      .locator(".harness-task-table td")
+      .first()
+      .evaluate((cell) => cell.getBoundingClientRect().width),
+  ).toBeGreaterThanOrEqual(260);
+  await page.screenshot({
+    path: "test-results/framework-catalog/mobile-dark.png",
+    fullPage: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
 });

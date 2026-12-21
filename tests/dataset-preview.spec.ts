@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("sample preview reaches page two and resets atomically for selected or created versions", async ({
+test("sample preview reaches page two and resets atomically when selecting a historical version", async ({
   page,
 }) => {
   const reads: { version: string; offset: number }[] = [];
@@ -32,11 +32,6 @@ test("sample preview reaches page two and resets atomically for selected or crea
         offset: 0,
         has_more: false,
       };
-    else if (
-      path.endsWith("/paged-fixture/samples") &&
-      request.method() === "POST"
-    )
-      data = { id: "created-cccc", sample_count: 1 };
     else if (path.endsWith("/paged-fixture/samples")) {
       const version = url.searchParams.get("version_id") || "latest-aaaa",
         offset = Number(url.searchParams.get("offset"));
@@ -91,22 +86,14 @@ test("sample preview reaches page two and resets atomically for selected or crea
   await expect(
     page.getByRole("cell", { name: "older-bbbb-sample-51", exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Add samples as JSON", exact: true })
-    .click();
-  await page
-    .getByRole("textbox", {
-      name: "Normalized samples JSON array",
-      exact: false,
-    })
-    .fill('[{"sample_id":"new","input":"test","expected_output":0}]');
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("cell", { name: "created-cccc-sample-1", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Previous samples", exact: true }),
-  ).toBeDisabled();
-  expect(reads).not.toContainEqual({ version: "created-cccc", offset: 50 });
+  for (const name of [
+    "Add samples as JSON",
+    "Upload dataset",
+    "Validate",
+    "Archive",
+  ]) {
+    await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
+      0,
+    );
+  }
 });

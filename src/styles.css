@@ -1149,38 +1149,6 @@ textarea::placeholder {
   vertical-align: middle;
 }
 
-.code-task-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-.code-task-fields label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 12px;
-}
-.code-task-fields > h3 {
-  margin: 10px 0 0;
-}
-.code-task-fields p {
-  margin: 0;
-  font-size: 12px;
-}
-.code-task-fields .ranking-component > label {
-  margin-bottom: 12px;
-}
-.code-task-fields textarea {
-  font-family: ui-monospace, monospace;
-}
-.code-task-fields textarea:focus-visible {
-  outline: 2px solid var(--accent);
-}
-
 .code-report {
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -1275,4 +1243,12 @@ textarea::placeholder {
 }
 .framework-import-progress .badge {
   margin-bottom: 12px;
+}
+
+.harness-task-table table {
+  min-width: 960px;
+}
+.harness-task-table td:first-child {
+  min-width: 260px;
+  max-width: 420px;
 }

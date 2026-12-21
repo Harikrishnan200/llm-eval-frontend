@@ -1,22 +1,15 @@
-import type { Suite, Page, Items } from "../services/types";
+import type { Suite, Page } from "../services/types";
 
-import { Panel, Remote, Badge, Json, Table } from "../components/shared";
+import { Panel, Remote, Badge, Json } from "../components/shared";
 import { FrameworkCatalog } from "../components/framework-catalog";
 import { originLabel } from "../services/frameworks";
 import { Heading } from "../components/sections";
-interface BenchmarkEntry {
-  name: string;
-  category: string;
-  status: string;
-  reason: string;
-  protocols?: string[];
-}
 export function Suites() {
   return (
     <>
       <Heading
         title="Evaluation suites"
-        description="Explore capability coverage, scorer definitions and implementation status."
+        description="Official LM Evaluation Harness tasks and their implementation status."
       />
       <FrameworkCatalog />
       <Panel title="What the statuses mean">
@@ -24,9 +17,8 @@ export function Suites() {
           <div>
             <dt>Experimental</dt>
             <dd>
-              Runnable scoring or a supported protocol with limited coverage and
-              validation. This does not imply a complete native benchmark
-              implementation.
+              A supported task with limited validation. Check its Kaggle
+              verification status before interpreting or comparing scores.
             </dd>
           </div>
           <div>
@@ -56,71 +48,39 @@ export function Suites() {
           not validate every suite or benchmark listed here.
         </p>
       </Panel>
-      <Remote<Page<Suite>> path="/suites">
-        {(s) => (
-          <div className="suite-grid">
-            {s.items.map((r) => (
-              <Panel
-                key={r.id}
-                title={r.name || r.id}
-                description={r.definition.description}
-                action={<Badge value={r.definition.status} />}
-              >
-                {originLabel(r.definition.implementation_origin) && (
-                  <p>
-                    <strong>
-                      {originLabel(r.definition.implementation_origin)}
-                    </strong>
-                  </p>
-                )}
-                <p>{r.definition.capabilities?.join(" | ")}</p>
-                <p>Scorer: {r.definition.scorer || "Not available"}</p>
-                <details>
-                  <summary>Metrics and execution requirements</summary>
-                  <Json value={r.definition} />
-                </details>
-              </Panel>
-            ))}
-          </div>
-        )}
-      </Remote>
-      <Panel
-        title="Legacy benchmark support matrix"
-        description="Historical custom protocol coverage is separate from the framework registry above."
-      >
-        <Remote<Items<BenchmarkEntry>> path="/benchmarks">
-          {(d) => (
-            <Table
-              rows={d.items.map((item) => ({
-                ...item,
-                id: `${item.category}-${item.name}`,
-              }))}
-              columns={[
-                {
-                  label: "Benchmark",
-                  render: (item) => <strong>{item.name}</strong>,
-                },
-                { label: "Category", render: (item) => item.category },
-                {
-                  label: "Status",
-                  render: (item) => <Badge value={item.status} />,
-                },
-                {
-                  label: "Protocol",
-                  render: (item) =>
-                    item.protocols?.length
-                      ? item.protocols.join(", ")
-                      : "Not implemented",
-                },
-                {
-                  label: "Coverage and limitations",
-                  render: (item) => item.reason,
-                },
-              ]}
-            />
+      <details>
+        <summary>Historical suite definitions</summary>
+        <p>
+          Retained for reading older results. These definitions do not enable
+          legacy evaluators for new runs.
+        </p>
+        <Remote<Page<Suite>> path="/suites">
+          {(s) => (
+            <div className="suite-grid">
+              {s.items
+                .filter((item) => item.definition.scorer !== "lm_eval")
+                .map((item) => (
+                  <Panel
+                    key={item.id}
+                    title={item.name || item.id}
+                    description={item.definition.description}
+                    action={<Badge value={item.definition.status} />}
+                  >
+                    {originLabel(item.definition.implementation_origin) && (
+                      <p>
+                        {originLabel(item.definition.implementation_origin)}
+                      </p>
+                    )}
+                    <details>
+                      <summary>Saved definition</summary>
+                      <Json value={item.definition} />
+                    </details>
+                  </Panel>
+                ))}
+            </div>
           )}
         </Remote>
-      </Panel>
+      </details>
     </>
   );
 }

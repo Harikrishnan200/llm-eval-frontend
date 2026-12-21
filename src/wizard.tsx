@@ -22,8 +22,7 @@ import {
 } from "./components/shared";
 import { Button } from "./components/ui/button";
 import { Heading } from "./pages";
-import { originLabel, type FrameworkBenchmark } from "./services/frameworks";
-import type { BenchmarkProtocol } from "./components/benchmark-import";
+import { type FrameworkBenchmark } from "./services/frameworks";
 import { useAuth } from "./services/auth";
 function WizardContent({ defaults }: { defaults: Preferences }) {
   const nav = useNavigate();
@@ -37,7 +36,6 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const [context, setContext] = useState(1024);
   const [tokens, setTokens] = useState(256);
   const [seed, setSeed] = useState(42);
-  const [temperature, setTemperature] = useState(0);
   const [repetitions, setRepetitions] = useState(1);
   const [accepted, setAccepted] = useState(false);
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
@@ -52,10 +50,6 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const suites = useQuery({
     queryKey: ["wizard-suites"],
     queryFn: () => api<Page<Suite>>("/suites"),
-  });
-  const protocols = useQuery({
-    queryKey: ["benchmark-protocols"],
-    queryFn: () => api<Items<BenchmarkProtocol>>("/benchmark-protocols"),
   });
   const frameworkBindings = useQuery({
     queryKey: ["/framework-benchmarks"],
@@ -93,52 +87,30 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
     ),
   );
   const chosen = dataAvailable.find((v) => v.id === dataset);
+  const bindings = (frameworkBindings.data?.items || []).filter(
+    (item) => item.framework === "lm_eval" && item.dataset_kind === "framework",
+  );
+  const activeSuites = (suites.data?.items || []).filter(
+    (candidate) =>
+      candidate.definition.scorer === "lm_eval" &&
+      bindings.some((binding) => binding.suite === candidate.slug),
+  );
   function compatible(candidate: Suite) {
-    const binding = frameworkBindings.data?.items.find(
-      (item) => item.suite === candidate.slug,
-    );
-    return (
-      chosen?.dataset.category === (binding?.dataset_category || candidate.slug)
-    );
+    const binding = bindings.find((item) => item.suite === candidate.slug);
+    return !!binding && chosen?.dataset.category === binding.dataset_category;
   }
   function runnable(candidate: Suite) {
     return (
-      !!candidate.definition.scorer &&
       ["available", "experimental"].includes(candidate.definition.status) &&
       compatible(candidate)
     );
   }
-  const preferred =
-    (suites.data?.items || []).find(
-      (candidate) =>
-        candidate.definition.implementation_origin === "framework" &&
-        runnable(candidate) &&
-        frameworkBindings.data?.items.some(
-          (binding) =>
-            binding.suite === candidate.slug && binding.framework === "inspect",
-        ),
-    ) ||
-    (suites.data?.items || []).find(
-      (candidate) =>
-        candidate.definition.implementation_origin === "framework" &&
-        runnable(candidate),
-    );
-  const suite =
-    suiteChoice || preferred?.slug || chosen?.dataset.category || "";
-  const selectedBinding = frameworkBindings.data?.items.find(
-    (item) => item.suite === suite,
-  );
-  const selectedProtocol = protocols.data?.items.find(
-    (item) =>
-      item.id === chosen?.dataset.details?.benchmark_protocol ||
-      (chosen?.dataset.source === "benchmark" && item.suite === suite),
-  );
-  const selectedSuite = suites.data?.items.find((item) => item.slug === suite);
-  const suiteReady =
-    !!selectedSuite?.definition.scorer &&
-    ["available", "experimental"].includes(selectedSuite.definition.status) &&
-    !!selectedSuite &&
-    compatible(selectedSuite);
+  const preferred = activeSuites.find(runnable);
+  const suite = suiteChoice || preferred?.slug || "";
+  const selectedBinding = bindings.find((item) => item.suite === suite);
+  const likelihoodOnly = selectedBinding?.output_type === "multiple_choice";
+  const selectedSuite = activeSuites.find((item) => item.slug === suite);
+  const suiteReady = !!selectedSuite && runnable(selectedSuite);
   const body: import("./services/contracts").RunCreate = {
     name,
     model_version_ids: selected,
@@ -147,9 +119,9 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
     ],
     generation: {
       context_length: context,
-      max_new_tokens: tokens,
+      max_new_tokens: likelihoodOnly ? 1 : tokens,
       seed,
-      temperature,
+      temperature: 0,
       top_p: 1,
     },
     timeout_seconds: timeout,
@@ -175,9 +147,14 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
         />
       </>
     );
-  const error = [models, datasets, suites, ...versions, ...dataVersions].find(
-    (q) => q.isError,
-  )?.error;
+  const error = [
+    models,
+    datasets,
+    suites,
+    frameworkBindings,
+    ...versions,
+    ...dataVersions,
+  ].find((q) => q.isError)?.error;
   function change() {
     setRequestKey(crypto.randomUUID());
   }
@@ -250,21 +227,25 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   aria-label="Dataset version"
                   value={dataset}
                   onChange={(e) => {
-                    const v = dataAvailable.find(
-                      (v) => v.id === e.target.value,
-                    );
                     setDataset(e.target.value);
                     setSuite("");
                     change();
                   }}
                 >
                   <option value="">Choose an immutable dataset version</option>
-                  {dataAvailable.map((v) => (
-                    <option value={v.id} key={v.id}>
-                      {v.dataset.name} | {v.sample_count} samples |{" "}
-                      {v.id.slice(0, 8)}
-                    </option>
-                  ))}
+                  {dataAvailable
+                    .filter((v) =>
+                      bindings.some(
+                        (binding) =>
+                          binding.dataset_category === v.dataset.category,
+                      ),
+                    )
+                    .map((v) => (
+                      <option value={v.id} key={v.id}>
+                        {v.dataset.name} | {v.sample_count} samples |{" "}
+                        {v.id.slice(0, 8)}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label>
@@ -278,7 +259,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   }}
                 >
                   <option value="">Choose a suite</option>
-                  {suites.data?.items.map((s) => (
+                  {activeSuites.map((s) => (
                     <option
                       key={s.slug}
                       value={s.slug}
@@ -291,9 +272,6 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                       }
                     >
                       {s.name} | {s.definition.status}
-                      {originLabel(s.definition.implementation_origin)
-                        ? ` | ${originLabel(s.definition.implementation_origin)}`
-                        : ""}
                     </option>
                   ))}
                 </select>
@@ -309,34 +287,13 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   <div>
                     <strong>{selectedBinding.name}</strong>
                     <p>
-                      {selectedBinding.dataset_kind === "custom"
-                        ? "Custom dataset task scoring"
-                        : "Official public framework benchmark"}{" "}
-                      | Framework: {selectedBinding.framework} |{" "}
+                      Official LM Evaluation Harness task |{" "}
                       {selectedBinding.kaggle_compatibility.replaceAll(
                         "_",
                         " ",
                       )}
                     </p>
                     <p>{selectedBinding.description}</p>
-                  </div>
-                </div>
-              )}
-              {selectedProtocol && (
-                <div className="notice">
-                  <div>
-                    <strong>{selectedProtocol.name}</strong>
-                    <p>
-                      Protocol {selectedProtocol.protocol_version} |{" "}
-                      {selectedProtocol.shots}-shot | Split{" "}
-                      {selectedProtocol.split}
-                      {selectedProtocol.kind === "python_test_harness"
-                        ? " | Python test harness"
-                        : ""}
-                    </p>
-                    {selectedProtocol.comparison_note && (
-                      <p>{selectedProtocol.comparison_note}</p>
-                    )}
                   </div>
                 </div>
               )}
@@ -356,8 +313,8 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
               </label>
               <div className="notice">
                 {selectedSuite && !suiteReady
-                  ? "This suite is not ready for the selected dataset. Check its status and required worker configuration."
-                  : "Only implemented, compatible suites can run. Scores are tied to the selected immutable dataset and protocol."}
+                  ? "This Harness task is not ready for the selected dataset. Check its status before starting a run."
+                  : "Only supported Harness tasks can run. Official metric and filter names are preserved for the selected immutable dataset."}
               </div>
             </div>
           ) : step === 2 ? (
@@ -375,12 +332,6 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                     "Maximum output tokens",
                     tokens,
                     (v: string) => setTokens(Number(v)),
-                    "number",
-                  ],
-                  [
-                    "Temperature",
-                    temperature,
-                    (v: string) => setTemperature(Number(v)),
                     "number",
                   ],
                   [
@@ -402,21 +353,31 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                     "number",
                   ],
                 ] as const
-              ).map(([label, value, set, type]) => (
-                <label key={label}>
-                  {label}
-                  <input
-                    aria-label={label}
-                    type={type}
-                    step={label === "Temperature" ? 0.1 : 1}
-                    value={value}
-                    onChange={(e) => {
-                      set(e.target.value);
-                      change();
-                    }}
-                  />
-                </label>
-              ))}
+              )
+                .filter(
+                  ([label]) =>
+                    !likelihoodOnly || label !== "Maximum output tokens",
+                )
+                .map(([label, value, set, type]) => (
+                  <label key={label}>
+                    {label}
+                    <input
+                      aria-label={label}
+                      type={type}
+                      step={1}
+                      value={value}
+                      onChange={(e) => {
+                        set(e.target.value);
+                        change();
+                      }}
+                    />
+                  </label>
+                ))}
+              <p>
+                {likelihoodOnly
+                  ? "This task evaluates choice likelihoods; generated text, output-token limits and sampling temperature do not apply."
+                  : "Generation uses the verified deterministic protocol (temperature 0)."}
+              </p>
               <p>
                 Accelerator and budget follow backend infrastructure
                 configuration.
@@ -460,7 +421,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                     : step === 1
                       ? !dataset || !suiteReady
                       : !name ||
-                        tokens >= context ||
+                        (!likelihoodOnly && tokens >= context) ||
                         timeout < 60 ||
                         repetitions < 1
                 }

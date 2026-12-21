@@ -197,14 +197,16 @@ export function FrameworkImports() {
   const [selected, setSelected] = useState("");
   return (
     <Panel
-      title="Official framework datasets"
+      title="Official Harness datasets"
       description="Import supported public task data through the configured evaluation framework."
     >
       <Remote<Items<FrameworkBenchmark>> path="/framework-benchmarks">
         {(data) => {
           const imports = data.items.filter(
             (item) =>
-              item.dataset_kind === "framework" && item.import_available,
+              item.framework === "lm_eval" &&
+              item.dataset_kind === "framework" &&
+              item.import_available,
           );
           return imports.length ? (
             <div className="benchmark-protocols">
@@ -216,7 +218,7 @@ export function FrameworkImports() {
                   </div>
                   <p>{benchmark.description}</p>
                   <div className="benchmark-facts">
-                    <span>Framework: {benchmark.framework}</span>
+                    <span>LM Evaluation Harness</span>
                     <span>Official framework dataset</span>
                     {benchmark.expected_sample_count !== undefined && (
                       <span>

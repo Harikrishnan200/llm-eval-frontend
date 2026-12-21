@@ -59,6 +59,9 @@ export interface SampleResult extends Entity {
   sample_id: string;
   content: SampleContent & {
     response: string | null;
+    output_kind?: string;
+    framework_output?: Json;
+    generation?: Json;
     scores: Record<string, number>;
     error: Json;
   };
@@ -84,7 +87,7 @@ export interface Suite extends NamedEntity {
 }
 export interface RunConfiguration {
   models: ModelMetadata[];
-  generation: Record<string, Json>;
+  generation: Record<string, Json> | null;
   execution: Record<string, Json>;
   runner_version: string;
   quality_thresholds: Record<string, { operator: string; value: number }>;

@@ -13,8 +13,8 @@ type Performance = {
       p99: number | null;
     };
     tokens: {
-      input: number;
-      output: number;
+      input: number | null;
+      output: number | null;
       output_tokens_per_inference_second: number | null;
     };
     telemetry: {
@@ -53,8 +53,9 @@ export function PerformancePanel({ id }: { id: string }) {
                 ))}
               </dl>
               <p>
-                Unavailable percentiles require more samples. Missing
-                measurements are not zero.
+                Timing and token counts are shown only when recorded.
+                Likelihood-only tasks may not produce generation measurements.
+                Missing measurements are not zero.
               </p>
               <Chart
                 title="Peak VRAM bytes per GPU"

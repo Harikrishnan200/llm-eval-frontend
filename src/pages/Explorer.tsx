@@ -8,7 +8,7 @@ export function Explorer() {
     <>
       <Heading
         title="Result explorer"
-        description="Inspect real prompts, references, responses, timings and scoring explanations."
+        description="Inspect recorded prompts, outputs, official metrics and available measurements."
       />
       <Panel title="Individual samples">
         <input

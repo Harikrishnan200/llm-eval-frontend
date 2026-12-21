@@ -4,7 +4,7 @@ import type { Dataset } from "../services/types";
 const dataset = (details: Dataset["details"]): Dataset => ({
   id: "d",
   name: "Fixture",
-  category: "inspect_gsm8k",
+  category: "lm_eval_gsm8k",
   source: "framework",
   sensitive: false,
   archived: false,

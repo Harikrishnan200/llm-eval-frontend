@@ -23,7 +23,7 @@ const protocol = {
   default_revision: "master",
   description: "Official Python function prompts and test harnesses.",
 };
-test("native Python protocol cards, official metadata and harness reports use accurate units", async ({
+test("historical Python metadata and saved harness reports remain readable", async ({
   page,
 }) => {
   const writes: string[] = [];
@@ -122,35 +122,6 @@ test("native Python protocol cards, official metadata and harness reports use ac
   await page.getByLabel("Email", { exact: true }).fill("viewer@example.test");
   await page.getByLabel("Password", { exact: true }).fill("test-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  const card = page.locator("article").filter({
-    has: page.getByRole("heading", { name: "HumanEval Python", exact: true }),
-  });
-  await expect(
-    card.getByText("Python test harness", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    card.getByLabel("Evaluation framework", { exact: true }),
-  ).toContainText("EvalPlus");
-  await expect(
-    card.getByLabel("Evaluation framework", { exact: true }),
-  ).toContainText("0.3.1");
-  await expect(
-    card.getByLabel("Evaluation framework", { exact: true }),
-  ).toContainText("humaneval_base_assertions");
-  await expect(
-    card.getByText("164 expected source tasks", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    card.getByText(protocol.comparison_note, { exact: true }),
-  ).toBeVisible();
-  await expect(card).not.toContainText("five-shot");
-  await page
-    .getByRole("button", { name: "Import HumanEval Python", exact: true })
-    .click();
-  await expect(page.getByLabel("Dataset name", { exact: true })).toHaveValue(
-    "HumanEval Python",
-  );
-  await expect(page.getByRole("checkbox")).not.toBeChecked();
   await page.evaluate(() => {
     history.pushState({}, "", "/datasets/native-python");
     dispatchEvent(new PopStateEvent("popstate"));
@@ -177,7 +148,7 @@ test("native Python protocol cards, official metadata and harness reports use ac
     dispatchEvent(new PopStateEvent("popstate"));
   });
   await page
-    .getByRole("button", { name: "CPU code verification", exact: true })
+    .getByRole("button", { name: "Historical CPU reports", exact: true })
     .click();
   await expect(
     page.getByRole("heading", {
