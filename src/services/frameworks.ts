@@ -25,7 +25,22 @@ export interface FrameworkBenchmark {
   binding: string;
   status: string;
   dataset_kind: "custom" | "framework";
-  output_type?: "multiple_choice" | "generate_until";
+  output_type?: "multiple_choice" | "generate_until" | "loglikelihood_rolling";
+  enabled?: boolean;
+  unavailable_reason?: string | null;
+  task_count?: number;
+  minimum_samples?: number;
+  protocol_label?: string;
+  cpu_verification?: {
+    status: "passed" | "pending";
+    [key: string]: Json;
+  } | null;
+  imported_datasets?: {
+    id: string;
+    name: string;
+    status: string;
+    version_id: string | null;
+  }[];
   dataset_category: string;
   metrics: NonNullable<SuiteDefinition["metrics"]>;
   model_capabilities: string[];

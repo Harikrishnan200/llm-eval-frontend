@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, post, ApiError } from "../services/api";
 import type { Dataset, DatasetVersion, Items } from "../services/types";
 import { allPages } from "../services/rankings";
@@ -193,6 +193,8 @@ function ImportForm({
   );
 }
 export function FrameworkImports() {
+  const [params] = useSearchParams();
+  const benchmarkId = params.get("benchmark");
   const write = useCanWrite();
   const [selected, setSelected] = useState("");
   return (
@@ -200,13 +202,19 @@ export function FrameworkImports() {
       title="Official Harness datasets"
       description="Import supported public task data through the configured evaluation framework."
     >
+      {benchmarkId && (
+        <p>
+          <Link to="/datasets">Browse all official datasets</Link>
+        </p>
+      )}
       <Remote<Items<FrameworkBenchmark>> path="/framework-benchmarks">
         {(data) => {
           const imports = data.items.filter(
             (item) =>
               item.framework === "lm_eval" &&
               item.dataset_kind === "framework" &&
-              item.import_available,
+              item.import_available &&
+              (!benchmarkId || item.id === benchmarkId),
           );
           return imports.length ? (
             <div className="benchmark-protocols">

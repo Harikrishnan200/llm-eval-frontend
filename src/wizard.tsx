@@ -88,7 +88,10 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   );
   const chosen = dataAvailable.find((v) => v.id === dataset);
   const bindings = (frameworkBindings.data?.items || []).filter(
-    (item) => item.framework === "lm_eval" && item.dataset_kind === "framework",
+    (item) =>
+      item.framework === "lm_eval" &&
+      item.dataset_kind === "framework" &&
+      item.enabled !== false,
   );
   const activeSuites = (suites.data?.items || []).filter(
     (candidate) =>
@@ -108,7 +111,10 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
   const preferred = activeSuites.find(runnable);
   const suite = suiteChoice || preferred?.slug || "";
   const selectedBinding = bindings.find((item) => item.suite === suite);
-  const likelihoodOnly = selectedBinding?.output_type === "multiple_choice";
+  const likelihoodOnly = ["multiple_choice", "loglikelihood_rolling"].includes(
+    selectedBinding?.output_type || "",
+  );
+  const minimumSamples = selectedBinding?.minimum_samples || 1;
   const selectedSuite = activeSuites.find((item) => item.slug === suite);
   const suiteReady = !!selectedSuite && runnable(selectedSuite);
   const body: import("./services/contracts").RunCreate = {
@@ -227,6 +233,16 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   aria-label="Dataset version"
                   value={dataset}
                   onChange={(e) => {
+                    const chosenVersion = dataAvailable.find(
+                      (version) => version.id === e.target.value,
+                    );
+                    const required =
+                      bindings.find(
+                        (binding) =>
+                          binding.dataset_category ===
+                          chosenVersion?.dataset.category,
+                      )?.minimum_samples || 1;
+                    setSamples((current) => Math.max(current, required));
                     setDataset(e.target.value);
                     setSuite("");
                     change();
@@ -255,6 +271,14 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   value={suite}
                   onChange={(e) => {
                     setSuite(e.target.value);
+                    setSamples((current) =>
+                      Math.max(
+                        current,
+                        bindings.find(
+                          (binding) => binding.suite === e.target.value,
+                        )?.minimum_samples || 1,
+                      ),
+                    );
                     change();
                   }}
                 >
@@ -302,8 +326,8 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                 <input
                   aria-label="Maximum sample count"
                   type="number"
-                  min={1}
-                  max={10000}
+                  min={minimumSamples}
+                  max={50000}
                   value={samples}
                   onChange={(e) => {
                     setSamples(+e.target.value);
@@ -311,6 +335,19 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   }}
                 />
               </label>
+              {minimumSamples > 1 && (
+                <p className="notice">
+                  This grouped benchmark requires at least {minimumSamples}{" "}
+                  samples to cover its task definitions.
+                </p>
+              )}
+              {(!Number.isInteger(samples) ||
+                samples < minimumSamples ||
+                samples > 50000) && (
+                <p className="notice error" role="alert">
+                  Choose a whole sample count from {minimumSamples} to 50,000.
+                </p>
+              )}
               <div className="notice">
                 {selectedSuite && !suiteReady
                   ? "This Harness task is not ready for the selected dataset. Check its status before starting a run."
@@ -375,7 +412,7 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                 ))}
               <p>
                 {likelihoodOnly
-                  ? "This task evaluates choice likelihoods; generated text, output-token limits and sampling temperature do not apply."
+                  ? "This task evaluates likelihoods; generated text, output-token limits and sampling temperature do not apply."
                   : "Generation uses the verified deterministic protocol (temperature 0)."}
               </p>
               <p>
@@ -419,7 +456,11 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
                   step === 0
                     ? !selected.length
                     : step === 1
-                      ? !dataset || !suiteReady
+                      ? !dataset ||
+                        !suiteReady ||
+                        !Number.isInteger(samples) ||
+                        samples < minimumSamples ||
+                        samples > 50000
                       : !name ||
                         (!likelihoodOnly && tokens >= context) ||
                         timeout < 60 ||

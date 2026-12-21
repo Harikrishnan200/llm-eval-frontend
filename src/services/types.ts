@@ -60,6 +60,7 @@ export interface SampleResult extends Entity {
   content: SampleContent & {
     response: string | null;
     output_kind?: string;
+    framework_sample_metrics?: Record<string, Json> | null;
     framework_output?: Json;
     generation?: Json;
     scores: Record<string, number>;

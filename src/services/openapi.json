@@ -3899,7 +3899,7 @@
           },
           "sample_limit": {
             "type": "integer",
-            "maximum": 10000,
+            "maximum": 50000,
             "minimum": 1,
             "title": "Sample Limit",
             "default": 20

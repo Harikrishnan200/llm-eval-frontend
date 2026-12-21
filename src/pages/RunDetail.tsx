@@ -55,7 +55,9 @@ export function RunDetail() {
                   run={() => download(`/runs/${id}/export`, `run-${id}.json`)}
                 />
                 {write &&
-                  r.config.runner_version === "0.3.0" &&
+                  ["0.3.0", "0.4.0"].includes(
+                    String(r.config.runner_version),
+                  ) &&
                   ![
                     "completed",
                     "failed",
@@ -69,7 +71,9 @@ export function RunDetail() {
                     />
                   )}
                 {write &&
-                  r.config.runner_version === "0.3.0" &&
+                  ["0.3.0", "0.4.0"].includes(
+                    String(r.config.runner_version),
+                  ) &&
                   ["failed", "cancelled", "partially_completed"].includes(
                     r.status || "",
                   ) && <RetryRun id={id!} />}

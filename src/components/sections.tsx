@@ -171,6 +171,9 @@ export function SampleTable({ rows }: { rows: SampleResult[] }) {
               {["multiple_choice", "likelihood"].includes(
                 r.content.output_kind || "",
               ) && <small>Likelihood evaluation</small>}
+              {r.content.output_kind === "loglikelihood_rolling" && (
+                <small>Rolling likelihood evaluation</small>
+              )}
               {r.content.output_kind === "generate_until" && (
                 <small>Text generation</small>
               )}

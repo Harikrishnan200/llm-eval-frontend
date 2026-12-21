@@ -41,6 +41,12 @@ model details/versions, official task dataset imports, dataset details/version p
 suite/benchmark status, four-step evaluation wizard, runs, run detail tabs, compatible
 leaderboard, result explorer, playground history, infrastructure and settings.
 
+The Evaluation suites library groups 11 reviewed benchmark families into seven
+areas, with search, readiness filters, dataset links, explicit HumanEval blocking
+and separate CPU/Kaggle verification. MMLU and MMLU-Pro enforce complete subject
+coverage in the wizard; WikiText keeps rolling likelihood and lower-is-better
+metrics. Light, Dark and System appearance persist across reloads.
+
 Model metadata forms, immutable model versions, official Harness dataset import,
 run creation/cancellation/retry, report/artifact downloads,
 provider checks/quota refresh, application preferences, user creation and quality policy

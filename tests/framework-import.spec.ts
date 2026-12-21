@@ -277,10 +277,10 @@ test("catalog offers Harness only and excludes legacy engine setup", async ({
   await page.getByLabel("Password", { exact: true }).fill("fixture-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "LM Evaluation Harness", exact: true }),
+    page.getByText("LM Evaluation Harness", { exact: true }).first(),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Official Harness tasks", exact: true }),
+    page.getByLabel("Search benchmarks", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("exact_match,strict-match", { exact: false }),
@@ -305,12 +305,10 @@ test("catalog offers Harness only and excludes legacy engine setup", async ({
     });
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.locator(".evaluation-card").count()).toBe(3);
   expect(
-    await page
-      .locator(".harness-task-table td")
-      .first()
-      .evaluate((cell) => cell.getBoundingClientRect().width),
-  ).toBeGreaterThanOrEqual(260);
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(391);
   await page.screenshot({
     path: "test-results/framework-catalog/mobile-dark.png",
     fullPage: true,
