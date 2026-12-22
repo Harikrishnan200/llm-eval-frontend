@@ -20,6 +20,7 @@ type User = {
   id: string;
   email: string;
   role: "admin" | "evaluator" | "viewer";
+  workspace_id?: string;
 };
 const Context = createContext<{
   user: User | null;

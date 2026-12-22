@@ -16,7 +16,10 @@ import {
 } from "../components/shared";
 import { Heading, Quota } from "../components/sections";
 export function Infrastructure() {
-  const admin = useAuth().user?.role === "admin";
+  const user = useAuth().user;
+  const admin =
+    user?.role === "admin" &&
+    (!user.workspace_id || user.workspace_id === "default");
   return (
     <>
       <Heading
@@ -34,7 +37,7 @@ export function Infrastructure() {
       <div className="two-col">
         <Panel
           title="GPU budget"
-          description="Configured upper-bound reservations"
+          description="Shared account reservations; individual attempts are workspace-private"
         >
           <Quota />
           {admin && (

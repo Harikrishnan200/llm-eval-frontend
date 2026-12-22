@@ -142,7 +142,10 @@ export default function App() {
       </nav>
       <div className="sidebar-footer">
         <span className="dot" />
-        Control plane | {user.role}
+        Control plane | {user.role} | Workspace{" "}
+        {user.workspace_id === "default" || !user.workspace_id
+          ? "Default"
+          : user.workspace_id.slice(0, 8)}
         <p>Kaggle batch execution only</p>
       </div>
     </>

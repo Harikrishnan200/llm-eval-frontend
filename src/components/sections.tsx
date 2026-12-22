@@ -6,7 +6,8 @@ import type {
   QuotaResponse,
 } from "../services/types";
 import { Link, useNavigate } from "react-router-dom";
-import { post } from "../services/api";
+import { api } from "../services/api";
+import { useState } from "react";
 import { useAuth } from "../services/auth";
 import {
   Remote,
@@ -147,12 +148,16 @@ export function RunTable({ rows }: { rows: EvaluationRun[] }) {
 }
 export function RetryRun({ id }: { id: string }) {
   const nav = useNavigate();
+  const [key] = useState(() => crypto.randomUUID());
   return (
     <Action
       label="Retry as new run"
       confirm
       run={async () => {
-        const r = await post<EvaluationRun>("/runs/" + id + "/retry");
+        const r = await api<EvaluationRun>("/runs/" + id + "/retry", {
+          method: "POST",
+          headers: { "Idempotency-Key": key },
+        });
         nav("/runs/" + r.id);
       }}
     />

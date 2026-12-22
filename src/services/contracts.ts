@@ -112,6 +112,12 @@ export type RunCreate = {
     | "regression"
     | "stress";
 };
+export type RunReproduce = {
+  name: string;
+  data_policy_accepted?: boolean;
+  candidate_model_version_ids?: string[];
+  quality_policy_id?: string | null;
+};
 export type Sample = {
   sample_id: string;
   category?: string;

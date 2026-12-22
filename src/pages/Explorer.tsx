@@ -1,6 +1,6 @@
-import type { SampleResult, Page } from "../services/types";
+import type { SampleResult } from "../services/types";
 import { useState } from "react";
-import { Panel, Remote } from "../components/shared";
+import { Panel, Paged } from "../components/shared";
 import { Heading, SampleTable } from "../components/sections";
 export function Explorer() {
   const [run, setRun] = useState("");
@@ -17,11 +17,12 @@ export function Explorer() {
           value={run}
           onChange={(e) => setRun(e.target.value)}
         />
-        <Remote<Page<SampleResult>>
+        <Paged<SampleResult>
+          key={run}
           path={`/results${run ? "?run_id=" + encodeURIComponent(run) : ""}`}
         >
-          {(d) => <SampleTable rows={d.items} />}
-        </Remote>
+          {(rows) => <SampleTable rows={rows} />}
+        </Paged>
       </Panel>
     </>
   );

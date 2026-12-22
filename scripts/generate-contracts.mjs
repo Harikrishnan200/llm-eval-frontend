@@ -1,7 +1,12 @@
 import fs from "node:fs";
-const response = await fetch("http://localhost:8000/openapi.json");
-if (!response.ok) throw new Error("Backend OpenAPI unavailable");
-const document = await response.json();
+let document;
+if (process.env.OPENAPI_FILE) {
+  document = JSON.parse(fs.readFileSync(process.env.OPENAPI_FILE, "utf8"));
+} else {
+  const response = await fetch("http://localhost:8000/openapi.json");
+  if (!response.ok) throw new Error("Backend OpenAPI unavailable");
+  document = await response.json();
+}
 function type(schema = {}) {
   if (schema.$ref) return schema.$ref.split("/").at(-1);
   if (schema.enum) return schema.enum.map((v) => JSON.stringify(v)).join(" | ");

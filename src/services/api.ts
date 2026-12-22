@@ -102,6 +102,7 @@ async function decode(response: Response) {
 async function sessionRequest(path: string, body?: unknown) {
   return decode(
     await fetch(base + path, {
+      cache: "no-store",
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -165,6 +166,7 @@ async function authorizedFetch(
   if (usedToken) headers.set("Authorization", `Bearer ${usedToken}`);
   let response = await fetch(base + path, {
     ...options,
+    cache: "no-store",
     headers,
     credentials: "include",
   });
@@ -176,6 +178,7 @@ async function authorizedFetch(
     headers.set("Authorization", `Bearer ${accessToken}`);
     response = await fetch(base + path, {
       ...options,
+      cache: "no-store",
       headers,
       credentials: "include",
     });

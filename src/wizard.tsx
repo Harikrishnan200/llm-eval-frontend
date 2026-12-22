@@ -173,6 +173,10 @@ function WizardContent({ defaults }: { defaults: Preferences }) {
         title="New evaluation"
         description="Configure a reproducible, remote LLM benchmark run."
       />
+      <p className="muted">
+        To test a model version against a frozen baseline, open a completed run
+        and choose Compare new version.
+      </p>
       <ol className="steps">
         {["Models", "Suites & data", "Execution", "Review"].map((s, i) => (
           <li className={i === step ? "active" : ""} key={s}>

@@ -202,3 +202,14 @@ The suites catalog refreshes import/verification status automatically. The Docke
 frontend proxy resolves the backend service address periodically; replacing only
 the backend was tested without a frontend restart or losing the browser session.
 The wizard waits for model-version loading before displaying an empty-state prompt.
+
+
+## Reproduction and regression readiness
+
+Completed runs with retained runtime provenance offer **Reproduce** and **Compare new version**. The comparison form selects candidate revisions from the baseline model lineage and creates direction-aware deterioration thresholds or selects a matching policy. The Regression tab shows baseline/candidate metrics, revisions, deltas and pass/fail gates. Legacy runs without retained provenance remain readable, with exact replay explicitly unavailable.
+
+Run samples and the explorer now paginate beyond the first fifty rows. The sidebar identifies the authenticated workspace, shared provider controls are reserved for its platform operator, and account changes clear cached data. Authentication reload and Light/Dark/System behavior are retained.
+
+Verification: 34 unit tests, 24 mocked browser tests, lint/types/build and Docker builds passed. Two real Kaggle runs also completed with matching metrics and passing zero-deterioration gates. They use the same revision and two ARC-Easy documents to verify repeatability, not full-benchmark accuracy. See the sibling backend `docs/readiness-remediation.md` for evidence and deployment limits.
+
+GitHub Actions additionally define commit-labelled image publishing after successful checks. Actual cloud execution requires the repository remote and authorized access; no remote is currently configured.

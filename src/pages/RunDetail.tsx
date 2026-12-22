@@ -14,6 +14,7 @@ import { post, download } from "../services/api";
 import {
   Panel,
   Remote,
+  Paged,
   Table,
   Badge,
   Empty,
@@ -28,6 +29,7 @@ import {
   status,
   useCanWrite,
 } from "../components/sections";
+import { ReplayRun, RegressionResults } from "../components/reproduction";
 export function RunDetail() {
   const { id } = useParams();
   const [tab, setTab] = useState("Overview");
@@ -55,7 +57,7 @@ export function RunDetail() {
                   run={() => download(`/runs/${id}/export`, `run-${id}.json`)}
                 />
                 {write &&
-                  ["0.3.0", "0.4.0"].includes(
+                  ["0.3.0", "0.4.0", "0.4.1"].includes(
                     String(r.config.runner_version),
                   ) &&
                   ![
@@ -71,12 +73,31 @@ export function RunDetail() {
                     />
                   )}
                 {write &&
-                  ["0.3.0", "0.4.0"].includes(
+                  ["0.3.0", "0.4.0", "0.4.1"].includes(
                     String(r.config.runner_version),
                   ) &&
                   ["failed", "cancelled", "partially_completed"].includes(
                     r.status || "",
                   ) && <RetryRun id={id!} />}
+                {write &&
+                  [
+                    "completed",
+                    "failed",
+                    "cancelled",
+                    "partially_completed",
+                  ].includes(r.status) &&
+                  (r.config.execution.runtime_snapshot ? (
+                    <>
+                      <ReplayRun run={r} />
+                      {r.status === "completed" && (
+                        <ReplayRun run={r} regression />
+                      )}
+                    </>
+                  ) : (
+                    <span className="muted">
+                      Historical runtime unavailable for exact replay
+                    </span>
+                  ))}
               </div>
             }
           />
@@ -86,6 +107,7 @@ export function RunDetail() {
               ...Object.keys(paths),
               "Historical CPU reports",
               "Configuration",
+              "Regression",
             ].map((x) => (
               <button
                 className={tab === x ? "active" : ""}
@@ -146,6 +168,8 @@ export function RunDetail() {
                 </p>
               </Panel>
             </div>
+          ) : tab === "Regression" ? (
+            <RegressionResults run={r} />
           ) : tab === "Historical CPU reports" ? (
             <CodeReports key={id} id={id!} />
           ) : tab === "Hardware performance" ? (
@@ -192,9 +216,9 @@ function RunTab({ id, tab, path }: { id: string; tab: string; path: string }) {
     );
   if (tab === "Individual samples" || tab === "Model results")
     return (
-      <Remote<Items<SampleResult>> path={url}>
-        {(data) => <SampleTable rows={data.items} />}
-      </Remote>
+      <Paged<SampleResult> key={url} path={url}>
+        {(rows) => <SampleTable rows={rows} />}
+      </Paged>
     );
   if (tab === "Execution jobs")
     return (

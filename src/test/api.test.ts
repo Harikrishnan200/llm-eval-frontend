@@ -17,8 +17,9 @@ describe("API authentication", () => {
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ items: [] })));
     vi.stubGlobal("fetch", fetch);
-    await api("/models");
+    await api("/models", { cache: "force-cache" });
     expect(fetch.mock.calls[0][0]).toBe("/api/v1/models");
+    expect(fetch.mock.calls[0][1].cache).toBe("no-store");
     expect(fetch.mock.calls[0][1].headers.get("Authorization")).toBe(
       "Bearer test-access",
     );

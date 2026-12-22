@@ -143,9 +143,11 @@ export function Table<T extends Entity>({
 export function Paged<T extends Entity>({
   path,
   columns,
+  children,
 }: {
   path: string;
-  columns: { label: string; render: (r: T) => ReactNode }[];
+  columns?: { label: string; render: (r: T) => ReactNode }[];
+  children?: (rows: T[]) => ReactNode;
 }) {
   const [offset, setOffset] = useState(0);
   useEffect(() => setOffset(0), [path]);
@@ -155,7 +157,11 @@ export function Paged<T extends Entity>({
     >
       {(data) => (
         <>
-          <Table rows={data.items} columns={columns} />
+          {children ? (
+            children(data.items)
+          ) : (
+            <Table rows={data.items} columns={columns || []} />
+          )}
           <div className="pagination">
             <Button
               variant="outline"
@@ -165,6 +171,11 @@ export function Paged<T extends Entity>({
               Previous
             </Button>
             <span>Page {offset / 50 + 1}</span>
+            <span>
+              {data.items.length
+                ? `Showing ${offset + 1}–${offset + data.items.length}`
+                : "No records"}
+            </span>
             <Button
               variant="outline"
               disabled={!data.has_more}

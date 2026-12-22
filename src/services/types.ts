@@ -8,6 +8,7 @@ export interface NamedEntity extends Entity {
   name: string;
 }
 export interface ModelMetadata {
+  version_id?: string;
   name: string;
   quantization: string;
   context_length: number;
@@ -87,6 +88,7 @@ export interface Suite extends NamedEntity {
   definition: SuiteDefinition;
 }
 export interface RunConfiguration {
+  reproduction?: { source_run_id: string; request: Record<string, Json> };
   models: ModelMetadata[];
   generation: Record<string, Json> | null;
   execution: Record<string, Json>;
@@ -126,6 +128,7 @@ export interface Metric extends Entity {
   sample_count: number;
 }
 export interface User extends Entity {
+  workspace_id?: string;
   email: string;
   role: "admin" | "evaluator" | "viewer";
   active: boolean;
